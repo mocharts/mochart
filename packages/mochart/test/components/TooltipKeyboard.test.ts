@@ -578,18 +578,27 @@ describe('tooltip rows a series can opt out of', () => {
 });
 
 describe('tooltip control buttons', () => {
-  // the buttons gated the focus on tooltip.applyFocus alone, so with the crosshair applying focus they moved only the tooltip
-  it('move the focus the crosshair follows, like the arrow keys do', () => {
-    const focuses: ChartFocus[] = [];
-    const container = mountChart(
-      makeConfig({ showControls: true, applyFocus: false }, { crosshair: { visible: true, applyFocus: true } }),
-      { onFocus: focus => { focuses.push(focus); } }
-    );
-    openTooltip(container);
-    focuses.length = 0;
+  function clickNext(container: Element): void {
     const buttons = Array.from(container.querySelectorAll<HTMLElement>(getCssSelector('tooltip') + ' button'));
     buttons[buttons.length - 1].click();
+  }
+
+  it('move the focus the crosshair follows, like the arrow keys do', () => {
+    const focuses: ChartFocus[] = [];
+    const container = mountChart(makeConfig({ showControls: true }), { onFocus: focus => { focuses.push(focus); } });
+    openTooltip(container);
+    focuses.length = 0;
+    clickNext(container);
     expect(focuses[focuses.length - 1]).toMatchObject({ focusedCategoryIndex: 1 });
+  });
+
+  it('leave the focus alone with applyFocus off', () => {
+    const focuses: ChartFocus[] = [];
+    const container = mountChart(makeConfig({ showControls: true, applyFocus: false }), { onFocus: focus => { focuses.push(focus); } });
+    openTooltip(container);
+    clickNext(container);
+    expect(focuses).toEqual([]);
+    expect(container.querySelector(getCssSelector('tooltip'))).not.toBeNull();
   });
 });
 

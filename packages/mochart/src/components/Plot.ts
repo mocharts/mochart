@@ -51,6 +51,8 @@ interface PlotProps extends Omit<PlotFrontBackProps, 'front'> {
   tooltipClipPathUniqueId: string;
   /** TooltipClip only mounts its node while the tooltip is visible; the crosshair must not reference it otherwise. */
   tooltipClipPresent: boolean;
+  /** the category the tooltip shows, as a fraction of the category extent, when it is not the focused category; the crosshair marks it too */
+  tooltipCategoryFraction: number | null;
   onSeriesShapeClick: ((seriesId: string, categoryIndex: number, event: Event) => void) | null;
   shapeRef: (element: Element | null) => void;
   a11yProps: SeriesShapeA11yProps | null;
@@ -110,7 +112,7 @@ export default class Plot extends Renderer<PlotProps> {
   sync() {
     const { mochartConfig, categoryAxisLayoutInfo, valueAxisLayoutInfos, seriesLayoutInfo, plotLayoutInfo,
       chartData, focusData, axisData, stackData, categoryValueData, gradientIdMap, patternIdMap, categoryAxisTitleClipPathUniqueId,
-      categoryAxisTickLabelClipPathUniqueId, categoryAxisMinorTickLabelClipPathUniqueId, valueAxisTitleClipPathUniqueIds, tooltipClipPathUniqueId, tooltipClipPresent, seriesClipPathUniqueId, clippedEdges, clipIndicatorPatternUniqueId, onFocus, onSeriesShapeClick, shapeRef, a11yProps } = this.props;
+      categoryAxisTickLabelClipPathUniqueId, categoryAxisMinorTickLabelClipPathUniqueId, valueAxisTitleClipPathUniqueIds, tooltipClipPathUniqueId, tooltipClipPresent, tooltipCategoryFraction, seriesClipPathUniqueId, clippedEdges, clipIndicatorPatternUniqueId, onFocus, onSeriesShapeClick, shapeRef, a11yProps } = this.props;
     const { plot: plotConfig } = mochartConfig;
     const { categoryFocusDomainPercentages = [], seriesFocusDomainPercentages = [] } = focusData;
     const { value: valueAxisData } = axisData;
@@ -154,8 +156,11 @@ export default class Plot extends Renderer<PlotProps> {
     this.clipIndicatorFront.set(mochartConfig.clipIndicator.front ? ClipIndicator : null, clipIndicatorProps);
     this.clipIndicatorBack.set(mochartConfig.clipIndicator.front ? null : ClipIndicator, clipIndicatorProps);
 
+    // a tooltip whose focus does not apply gets its own line, unless a focus from elsewhere already sits on its category
+    const crosshairCategoryPercentages = tooltipCategoryFraction === null || categoryFocusDomainPercentages.some(percentage => Math.abs(percentage - tooltipCategoryFraction) < 1e-9)
+      ? categoryFocusDomainPercentages : [...categoryFocusDomainPercentages, tooltipCategoryFraction];
     this.crosshair.set(Crosshair, { mochartConfig, seriesLayoutInfo,
-      categoryPercentages: categoryFocusDomainPercentages, seriesPercentages: seriesFocusDomainPercentages,
+      categoryPercentages: crosshairCategoryPercentages, seriesPercentages: seriesFocusDomainPercentages,
       tooltipClipPathUniqueId, tooltipClipPresent });
   }
 }

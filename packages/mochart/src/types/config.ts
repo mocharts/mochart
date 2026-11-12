@@ -990,8 +990,8 @@ export interface CrosshairLineConfig {
 
 export interface CrosshairConfig {
   /**
-   * Whether or not crosshairs should be shown when a category or series is
-   * focused.
+   * Whether or not crosshairs should be shown for the focused category or
+   * series and for the category the tooltip shows.
    *
    * Default:
    * - `false`: when chart.type is pie
@@ -999,14 +999,8 @@ export interface CrosshairConfig {
    */
   visible: boolean;
   /**
-   * Whether to change the focused category as the crosshairs are shown or
-   * hidden, and as the pointer moves when the tooltip's followPointer is on.
-   *
-   * @default true
-   */
-  applyFocus: boolean;
-  /**
-   * The crosshair lines shown for the focused category.
+   * The crosshair lines shown for the focused category and for the category the
+   * tooltip shows.
    *
    * @default { visible: true, style: { … } }
    */
@@ -1543,8 +1537,13 @@ export interface TooltipConfig {
    */
   visible: boolean;
   /**
-   * Whether to change the focused category as the tooltip is shown or hidden,
-   * and as it tracks the pointer when followPointer is on.
+   * Whether the category the tooltip shows is also the focused category.
+   *
+   * With this off the tooltip leaves the focus as it is, and the crosshair
+   * marks the category the tooltip shows by itself. The same applies to the
+   * crosshair alone on a chart whose tooltip is hidden: a click or key press on
+   * the plot area shows it at a category, and this decides whether that
+   * category is focused too.
    *
    * @default true
    */

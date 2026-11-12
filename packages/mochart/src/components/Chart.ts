@@ -1193,6 +1193,17 @@ export default class Chart extends Renderer<ChartProps, ChartState> {
     return getCategoryFraction(this.state.axisData!, this.state.layoutInfo!, categoryIndex);
   }
 
+  /** the category the open tooltip shows, for the crosshair to mark, when tooltip.applyFocus leaves the focus alone */
+  private getUnfocusedTooltipCategoryFraction(mochartConfig: EnhancedMochartConfig): number | null {
+    const { tooltipVisible, tooltipCategoryIndex, axisData, layoutInfo } = this.state;
+    if (!tooltipVisible || tooltipCategoryIndex < 0 || tooltipFocusApplies(mochartConfig)) {
+      return null;
+    }
+    const position = axisData!.category!.valueData.positions[tooltipCategoryIndex];
+    const { categoryExtent } = layoutInfo!.seriesLayoutInfo;
+    return categoryExtent > 0 && position !== undefined && !Number.isNaN(position) ? position / categoryExtent : null;
+  }
+
   /** open/close via the pointer-click path, with the position synthesized from the category */
   setTooltipOpenAtCategory(open: boolean, categoryIndex: number): void {
     this.setTooltipOpen(open, { categoryIndex, categoryFraction: this.getCategoryFraction(categoryIndex), valueFraction: 0.5 });
@@ -1621,7 +1632,8 @@ export default class Chart extends Renderer<ChartProps, ChartState> {
           clipIndicatorPatternUniqueId,
           valueAxisTitleClipPathUniqueIds,
           tooltipClipPathUniqueId,
-          tooltipClipPresent: mochartConfig.tooltip.visible && tooltipVisible });
+          tooltipClipPresent: mochartConfig.tooltip.visible && tooltipVisible,
+          tooltipCategoryFraction: this.getUnfocusedTooltipCategoryFraction(mochartConfig) });
       }
       body.plotEmpty.set(null);
 

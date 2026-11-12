@@ -9,7 +9,6 @@ export default function getDefaults(config: DeepPartial<CrosshairConfig> = {}, p
 export function getRegularDefaults() {
   return {
     visible: true,
-    applyFocus: true,
     categoryLine: {
       visible: true,
       style: { strokeColor: COLOR_CURRENT, strokeOpacity: 0.3, strokeWidth: 3, strokeDashArray: '10, 5' }

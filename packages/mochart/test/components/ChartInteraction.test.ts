@@ -645,6 +645,48 @@ describe('tooltip', () => {
     expect(container.querySelector(getCssSelector('tooltip'))!.textContent).toContain('Mar');
   });
 
+  it('marks the category a followPointer tooltip shows with the crosshair while applyFocus is off', () => {
+    const focuses: ChartFocus[] = [];
+    const container = mountChart(makeConfig({ tooltip: { followPointer: true, applyFocus: false } }), {
+      onFocus: focus => { focuses.push(focus); }
+    });
+    const root = chartRoot(container);
+    const categoryLines = () => container.querySelectorAll(`${crosshairCategoryLines} ${crosshairLine}`);
+    const { x, width } = plotBounds(container);
+
+    mouse(root, 'mouseenter', 100, 100);
+    mouse(root, 'mousemove', 790, 100);
+    expect(focuses).toEqual([]);
+    expect(categoryLines().length).toBe(1);
+    expect(Number(categoryLines()[0].getAttribute('x1'))).toBeGreaterThan(x + width / 2);
+
+    mouse(root, 'mousemove', 100, 100);
+    expect(categoryLines().length).toBe(1);
+    expect(Number(categoryLines()[0].getAttribute('x1'))).toBeLessThan(x + width / 2);
+
+    mouse(root, 'mouseleave', 100, 100);
+    expect(categoryLines().length).toBe(0);
+    expect(focuses).toEqual([]);
+  });
+
+  it('shows the crosshair on a plot click without focusing while the tooltip is hidden and applyFocus is off', () => {
+    const focuses: ChartFocus[] = [];
+    const container = mountChart(makeConfig({ tooltip: { visible: false, applyFocus: false }, crosshair: { visible: true } }), {
+      onFocus: focus => { focuses.push(focus); }
+    });
+    const root = chartRoot(container);
+    const categoryLines = () => container.querySelectorAll(`${crosshairCategoryLines} ${crosshairLine}`);
+
+    mouse(root, 'mouseenter', 100, 100);
+    mouse(root, 'click', 100, 100);
+    expect(container.querySelector(getCssSelector('tooltip'))).toBeNull();
+    expect(categoryLines().length).toBe(1);
+    expect(focuses).toEqual([]);
+
+    mouse(root, 'click', 100, 100);
+    expect(categoryLines().length).toBe(0);
+  });
+
   it('leaves showInTooltip: false series out of the tooltip', () => {
     const container = mountChart(makeConfig({
       series: [{ property: 'sales' }, { property: 'costs', showInTooltip: false }]

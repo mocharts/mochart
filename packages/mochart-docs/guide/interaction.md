@@ -75,11 +75,11 @@ Category focus has knobs of its own: the series'
 [`focusCategoryOnHover`](/reference/series#series.focusCategoryOnHover) and
 [`focusCategoryOnClick`](/reference/series#series.focusCategoryOnClick) focus
 the category the pointer is on. Those are off by default, but the tooltip
-focuses its category anyway while
-[`tooltip.applyFocus`](/reference/tooltip#tooltip.applyFocus) or
-[`crosshair.applyFocus`](/reference/crosshair#crosshair.applyFocus) is set (both
-on by default), so a plain plot click reports a focused category through
-`onFocus`.
+focuses the category it shows anyway while
+[`tooltip.applyFocus`](/reference/tooltip#tooltip.applyFocus) is on (the
+default), so a plain plot click reports a focused category through `onFocus`.
+With it off, the crosshair still marks the category the tooltip shows, and the
+chart's focus stays as it was.
 
 The `*OnHover` configs act on hovering pointers only: a mouse, a trackpad, or a
 pen held over the chart. A touch tap never counts as a hover (browsers emulate
@@ -119,7 +119,8 @@ too.
 ## Tooltip and crosshair
 
 [`tooltip`](/reference/tooltip) and [`crosshair`](/reference/crosshair) style
-the tooltip and crosshair shown for the focused category. Per-series formatting
+the tooltip and the crosshair lines that mark the focused category and series
+and the category the tooltip shows. Per-series formatting
 of tooltip values (label, prefix/suffix, d3-format string) lives on the series
 ([`valueLabel`](/reference/series#series.valueLabel),
 [`valueFormat`](/reference/series#series.valueFormat), and friends).

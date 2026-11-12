@@ -4,10 +4,9 @@ const lineMembers = ['strokeColor', 'strokeOpacity', 'strokeWidth', 'strokeDashA
 
 export default function getDescriptions() {
   return {
-    visible: 'whether or not crosshairs should be shown when a category or series is focused',
-    applyFocus: 'whether to change the focused category as the crosshairs are shown or hidden, and as the pointer moves when the tooltip\'s followPointer is on',
+    visible: 'whether or not crosshairs should be shown for the focused category or series and for the category the tooltip shows',
     categoryLine: {
-      description: 'the crosshair lines shown for the focused category',
+      description: 'the crosshair lines shown for the focused category and for the category the tooltip shows',
       properties: {
         visible: 'whether or not these crosshair lines should be shown',
         style: partialStyle('the style of these crosshair lines', lineMembers)

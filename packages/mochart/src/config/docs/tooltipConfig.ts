@@ -18,7 +18,7 @@ const backgroundStyle: NestedDescription = {
 export default function getDescriptions() {
   return {
     visible: 'whether or not to show the tooltip',
-    applyFocus: 'whether to change the focused category as the tooltip is shown or hidden, and as it tracks the pointer when followPointer is on',
+    applyFocus: 'whether the category the tooltip shows is also the focused category',
     snapToCategory: 'whether the tooltip should be centered at the closest category value (true) or at the click/tap position (false)',
     followPointer: 'whether the tooltip should track the mouse position in the chart drawing area; a following tooltip ignores the pointer, so its rows and controls cannot be used and the on-click and on-hover settings and showControls must stay false',
     closeOnClick: 'whether to hide the tooltip when the user clicks/taps within it',
@@ -65,6 +65,7 @@ export default function getDescriptions() {
 
 export function getDetails() {
   return {
+    applyFocus: 'With this off the tooltip leaves the focus as it is, and the crosshair marks the category the tooltip shows by itself. The same applies to the crosshair alone on a chart whose tooltip is hidden: a click or key press on the plot area shows it at a category, and this decides whether that category is focused too.',
     showControls: 'When `true`, a control strip renders above the tooltip lines: previous- and next-category buttons step the shown category, and a mode button toggles what clicking a tooltip row does. In filter mode (the initial mode) a series row toggles its series out of the chart like a legend click (`filterable` permitting), and hovering a series row focuses its series like hovering its legend item; in focus mode a row click pins focus on its series or category. With the controls shown, the mode decides click and series-hover behavior: the `focus...OnClick` / `filterSeriesOnClick` / `focusSeriesOnHover` settings are not consulted (`focusCategoryOnHover` still is). The mode button shows the active mode via `filterModeText` / `focusModeText`, and the step buttons are labeled for assistive tech by `accessibility.tooltipPreviousLabel` / `tooltipNextLabel`.',
     followPointer: 'A following tooltip moves with the pointer, so the pointer can never rest on it: the box is drawn with `pointer-events: none`, which lets series hover focus, clicks on the plot and its shapes, and `closeOnClick` work through it. Its rows and controls are unreachable, so `showControls`, `filterSeriesOnClick`, `focusCategoryOnClick`, `focusSeriesOnClick`, `focusCategoryOnHover` and `focusSeriesOnHover` are validation errors while it is on.',
     focusSeriesOnHover: 'Ignored while `showControls` is on, because there the controls\' mode decides: a row\'s series focuses on hover while filter mode is active.',
