@@ -1022,8 +1022,10 @@ export default class Chart extends Renderer<ChartProps, ChartState> {
     if (mochartConfig.tooltip.followPointer && !this.isLoading()) {
       const { tooltip: tooltipConfig } = mochartConfig;
       const { valueFraction: seriesPercentage, categoryFraction, categoryIndex } = eventPayload;
+      // the crosshair alone tracks the category the hidden tooltip would show, so the same paths move it
+      const tracksCategory = tooltipConfig.visible || crosshairInteractive(mochartConfig);
       // a closed follow tooltip opens on the move, as it does on entry (the pointer entered during a load), unless a click closed it
-      if (tooltipConfig.visible && !this.state.tooltipVisible) {
+      if (tracksCategory && !this.state.tooltipVisible) {
         if (!this.tooltipDismissed) {
           this.setTooltipOpen(true, eventPayload);
         }
@@ -1033,7 +1035,7 @@ export default class Chart extends Renderer<ChartProps, ChartState> {
       if (tooltipFocusApplies(mochartConfig)) {
         onFocus?.({ categoryIndex });
       }
-      if (tooltipConfig.visible) {
+      if (tracksCategory) {
         // track the pointer: content follows the nearest category, position
         // follows the pointer percentages (measure() remeasures on index change)
         const tooltipCategoryIndex = categoryIndex;
