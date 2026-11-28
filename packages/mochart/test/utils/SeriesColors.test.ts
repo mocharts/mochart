@@ -64,6 +64,11 @@ describe('getSeriesColor dispatch', () => {
     expect(getSeriesColor(colorPaletteConfig, series({ renderer: 'bar', shapeStyle: { normal: { fillColor: '#abc' } } }), false)).toBe('#abc');
   });
 
+  it('uses the fill color for a span series, whose legend icon is a filled swatch', () => {
+    expect(getSeriesColor(colorPaletteConfig, series({ renderer: 'span', shapeStyle: { normal: { fillColor: '#abc', strokeColor: '#def' } } }), false)).toBe('#abc');
+    expect(getSeriesOpacities(series({ renderer: 'span', shapeStyle: { normal: { fillOpacity: 0.25 } } })).opacity).toBe(0.25);
+  });
+
   it('uses the stroke color for line', () => {
     expect(getSeriesColor(colorPaletteConfig, series({ renderer: 'line', shapeStyle: { normal: { strokeColor: '#def' } } }), false)).toBe('#def');
   });

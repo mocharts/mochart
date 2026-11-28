@@ -1,4 +1,4 @@
-import { NONE, PIE_TOOLTIP_VALUE_TYPE_PERCENT, MISSING_VALUE_MODE_CONNECT, CHART_TYPE_PIE } from '../config/core/constants.js';
+import { NONE, PIE_TOOLTIP_VALUE_TYPE_PERCENT, MISSING_VALUE_MODE_CONNECT, CHART_TYPE_PIE, RENDERER_SPAN } from '../config/core/constants.js';
 import { hasText, trimText } from './utils.js';
 import { getSeriesLabel } from './SeriesTitle.js';
 import { getCategoryFormat, getSeriesFormats } from './ValueFormat.js';
@@ -38,6 +38,11 @@ function getFilteredValueText(tooltipConfig: TooltipConfig, defaultValueText: st
   return seriesValueText;
 }
 
+// partway through a fade a span value lies between 0 and 1: like the band, it is on above 0
+function getShownValue(seriesConfig: EnhancedSeriesConfig, key: ValueKey, value: number): number {
+  return seriesConfig.renderer === RENDERER_SPAN && key === 'plain' ? (value > 0 ? 1 : 0) : value;
+}
+
 function getValueText(tooltipConfig: TooltipConfig, seriesConfig: EnhancedSeriesConfig, adjustForFiltering: boolean, valueFormat: ValueFormatter, series: CategorySeriesSlice, key: ValueKey): string | null {
   const { raw, filtered, seriesBases } = series;
   const seriesId = seriesConfig.id;
@@ -50,7 +55,7 @@ function getValueText(tooltipConfig: TooltipConfig, seriesConfig: EnhancedSeries
   if (seriesValueObject[key] !== undefined) {
     if (adjusted) {
       if (hasFilterValue) {
-        seriesValueText = trimText(valueFormat(filterValueObject[key]!));
+        seriesValueText = trimText(valueFormat(getShownValue(seriesConfig, key, filterValueObject[key]!)));
       }
       else {
         const seriesBase = seriesBases[seriesConfig.id];
@@ -59,7 +64,7 @@ function getValueText(tooltipConfig: TooltipConfig, seriesConfig: EnhancedSeries
       }
     }
     else {
-      seriesValueText = trimText(valueFormat(seriesValueObject[key]!));
+      seriesValueText = trimText(valueFormat(getShownValue(seriesConfig, key, seriesValueObject[key]!)));
     }
   }
   else if (tooltipConfig.showMissingValues) {

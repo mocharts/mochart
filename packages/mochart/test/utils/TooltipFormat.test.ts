@@ -63,6 +63,15 @@ describe('getSeriesText with valueText', () => {
     expect(valueText).toBe('unavailable');
   });
 
+  it('shows the on text for a span value partway through a fade, and the off text at 0', () => {
+    const span = makeSeriesConfig({ renderer: 'span' });
+    const text = (plain: number) => getSeriesText(makeTooltipConfig(), span, onOff, makeSlice({ plain }) as never, false).valueText;
+    expect([0.25, 0.75, 1, 0].map(text)).toEqual(['on', 'on', 'on', 'off']);
+    // only the series value is on or off: a tooltipProperty value is shown as it is
+    const withTooltip = makeSeriesConfig({ renderer: 'span', tooltipProperty: 'level' });
+    expect(getSeriesText(makeTooltipConfig(), withTooltip, onOff, makeSlice({ plain: 0.5, tooltip: 0.5 }) as never, false).valueText).toBe('0.5');
+  });
+
   it('sizes a filtered placeholder from the text of the series base', () => {
     const { valueText } = getSeriesText(
       makeTooltipConfig({ adjustForFiltering: true, filteredValueCharacter: '-' }), makeSeriesConfig(), onOff,

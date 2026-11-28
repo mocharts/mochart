@@ -4,7 +4,7 @@ import { interpolateRgb, interpolateHsl, interpolateLab, interpolateHcl } from '
 import {
   NONE, COLOR_SERIES_INDEX, COLOR_CATEGORY_INDEX, STYLE_SAME, COLOR_SERIES,
   COLOR_INTERPOLATION_HCL, COLOR_INTERPOLATION_HSL, COLOR_INTERPOLATION_LAB, COLOR_INTERPOLATION_RGB,
-  RENDERER_AREA, RENDERER_BAR, RENDERER_LINE, STYLE_STATES
+  RENDERER_AREA, RENDERER_BAR, RENDERER_LINE, RENDERER_SPAN, STYLE_STATES
 } from '../config/core/constants.js';
 import { getFocusedDefocused } from './FocusValue.js';
 import { isMissingValue } from './utils.js';
@@ -95,7 +95,7 @@ function isHollowShape(seriesConfig: EnhancedSeriesConfig): boolean {
 
 function isFilledShape(seriesConfig: EnhancedSeriesConfig, pieMode: boolean): boolean {
   const { renderer } = seriesConfig;
-  return pieMode || renderer === RENDERER_AREA || renderer === RENDERER_BAR;
+  return pieMode || renderer === RENDERER_AREA || renderer === RENDERER_BAR || renderer === RENDERER_SPAN;
 }
 
 // 'same' in a focus state takes the normal opacity
@@ -112,7 +112,7 @@ export function getSeriesOpacities(seriesConfig: EnhancedSeriesConfig, pieMode =
     focusedOpacity = sameOpacity(focused.fillOpacity!, opacity);
     defocusedOpacity = sameOpacity(defocused.fillOpacity!, opacity);
   }
-  else if (pieMode || renderer === RENDERER_LINE || renderer === RENDERER_AREA || renderer === RENDERER_BAR) {
+  else if (pieMode || renderer === RENDERER_LINE || renderer === RENDERER_AREA || renderer === RENDERER_BAR || renderer === RENDERER_SPAN) {
     // a line series, or a hollow fill shape falling back to its stroke
     const { normal, focused, defocused } = seriesConfig.shapeStyle;
     opacity = normal.strokeOpacity!;
@@ -138,7 +138,7 @@ export function getSeriesColor(colorPaletteConfig: ColorPaletteConfig, seriesCon
   if (isFilledShape(seriesConfig, pieMode) && !isHollowShape(seriesConfig)) {
     return getSeriesFillColor(colorPaletteConfig, seriesConfig, ...args);
   }
-  else if (pieMode || renderer === RENDERER_LINE || renderer === RENDERER_AREA || renderer === RENDERER_BAR) {
+  else if (pieMode || renderer === RENDERER_LINE || renderer === RENDERER_AREA || renderer === RENDERER_BAR || renderer === RENDERER_SPAN) {
     // a line series, or a hollow fill shape falling back to its stroke
     return getSeriesStrokeColor(colorPaletteConfig, seriesConfig, ...args);
   }
@@ -280,7 +280,7 @@ export function getSeriesSwatchGradient(colorPaletteConfig: ColorPaletteConfig, 
   if (isFilledShape(seriesConfig, pieMode) && !isHollowShape(seriesConfig)) {
     key = 'fillColors';
   }
-  else if (pieMode || renderer === RENDERER_LINE || renderer === RENDERER_AREA || renderer === RENDERER_BAR) {
+  else if (pieMode || renderer === RENDERER_LINE || renderer === RENDERER_AREA || renderer === RENDERER_BAR || renderer === RENDERER_SPAN) {
     key = 'strokeColors';
   }
   else {
