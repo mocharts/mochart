@@ -12,10 +12,10 @@ import type { EnhancedSeriesConfig, EnhancedValueAxisConfig } from '../../src/ty
 // fixtures focused on the branch under test.
 const categoryAxis = (over: Record<string, unknown>): CategoryAxisConfig => over as unknown as CategoryAxisConfig;
 const valueAxis = (over: Record<string, unknown>): EnhancedValueAxisConfig => over as unknown as EnhancedValueAxisConfig;
-// the affix fields are read unconditionally (an enhanced config always carries them),
+// the affix and valueText fields are read unconditionally (an enhanced config always carries them),
 // so they default to null here rather than each fixture having to remember them
 const series = (over: Record<string, unknown>): EnhancedSeriesConfig =>
-  ({ valuePrefix: null, valueSuffix: null, ...over, label: { prefix: null, suffix: null, ...(over['label'] as object) } }) as unknown as EnhancedSeriesConfig;
+  ({ valuePrefix: null, valueSuffix: null, valueText: null, ...over, label: { prefix: null, suffix: null, ...(over['label'] as object) } }) as unknown as EnhancedSeriesConfig;
 
 describe('getCategoryFormat', () => {
   it('is an identity for string categories with no formatting', () => {
@@ -175,6 +175,21 @@ describe('getSeriesFormat', () => {
       valueAxis({ tickLabel: { format: 'auto' } })
     );
     expect(fmt(7)).toBe('<7>');
+  });
+});
+
+describe('getSeriesFormat with valueText', () => {
+  const fmt = getSeriesFormat(
+    series({ valueFormat: '.1f', valuePrefix: '<', valueSuffix: '>', valueText: { 1: 'on', 0: 'off' } }),
+    valueAxis({ tickLabel: { format: 'auto' } })
+  );
+
+  it('shows the entry for a value as written, without the prefix and suffix', () => {
+    expect([1, 0, -0].map(fmt)).toEqual(['on', 'off', 'off']);
+  });
+
+  it('formats a value with no entry by valueFormat, with the prefix and suffix', () => {
+    expect([0.5, 2].map(fmt)).toEqual(['<0.5>', '<2.0>']);
   });
 });
 

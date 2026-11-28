@@ -207,6 +207,26 @@ describe('id character validation', () => {
 
 // Only the bar branch of Series.sync draws per-category colors, so a colorProperty anywhere else
 // silently drew the flat series color while the legend swatch still showed the ramp.
+describe('valueText validation', () => {
+  const valueTextSeries = (valueText: unknown) => ({
+    version: V, categoryAxis: { property: 'p' }, series: [{ property: 'a', valueText }]
+  });
+  const message = 'series[0] - valueText - should be an object whose keys are numbers written as JavaScript writes them (1, 0.5, -2) and whose values are strings';
+
+  it('accepts null and a map from numbers to strings, and does not warn about its keys', () => {
+    expect(errorsFor(valueTextSeries(null))).toEqual([]);
+    const config = valueTextSeries({ 1: 'on', 0: 'off', '-2': 'cooling', 0.5: 'half' });
+    expect(errorsFor(config)).toEqual([]);
+    expect(validateConfig(config, getDefaults(config as never) as never).warnings).toEqual([]);
+  });
+
+  it('rejects a key no number is written as, and a value that is not a string', () => {
+    for (const valueText of [{ '1.0': 'on' }, { '01': 'on' }, { on: '1' }, { 1: 1 }, ['on'], 'on']) {
+      expect(errorsFor(valueTextSeries(valueText)).some(error => error.startsWith(message))).toBe(true);
+    }
+  });
+});
+
 describe('colorProperty renderer validation', () => {
   const colorSeries = (renderer: string, pie = false) => ({
     version: V, ...(pie ? { chart: { type: 'pie' } } : {}), categoryAxis: { property: 'p' },

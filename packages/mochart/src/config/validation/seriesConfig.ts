@@ -119,6 +119,7 @@ const staticMembers = {
   valueFormat: validators.numberFormat().orOneOf([NONE, AUTO]),
   valuePrefix: validators.string().orEqual(NONE),
   valueSuffix: validators.string().orEqual(NONE),
+  valueText: validators.valueText().orEqual(NONE),
   useTitleForValueLabel: validators.boolean(),
   title: validators.string().orEqual(NONE),
   marker: validators.partialObjectWithShape({

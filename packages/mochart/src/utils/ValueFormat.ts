@@ -126,8 +126,19 @@ function getSeriesValueFormatter(seriesConfig: EnhancedSeriesConfig, valueAxisCo
 
 export function getSeriesFormat(seriesConfig: EnhancedSeriesConfig, valueAxisConfig: EnhancedValueAxisConfig): ValueFormatter {
   // valuePrefix/valueSuffix decorate the series value, which is what the tooltip shows
-  return applyAffixes(seriesConfig.valuePrefix, seriesConfig.valueSuffix,
-    getSeriesValueFormatter(seriesConfig, valueAxisConfig));
+  return applyValueText(seriesConfig.valueText, applyAffixes(seriesConfig.valuePrefix, seriesConfig.valueSuffix,
+    getSeriesValueFormatter(seriesConfig, valueAxisConfig)));
+}
+
+// a valueText entry is the whole text, so it takes no prefix or suffix
+function applyValueText(valueText: Record<string, string> | null, oldFormat: ValueFormatter): ValueFormatter {
+  if (valueText === null) {
+    return oldFormat;
+  }
+  return value => {
+    const key = String(value);
+    return typeof value === 'number' && Object.prototype.hasOwnProperty.call(valueText, key) ? valueText[key]! : oldFormat(value);
+  };
 }
 
 /** The numeric formatting a series applies to its label values, before any prefix/suffix. */

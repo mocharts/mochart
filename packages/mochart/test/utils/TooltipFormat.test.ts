@@ -52,6 +52,26 @@ function makeSlice(raw: ValueObj, filtered: ValueObj = raw, seriesBases: Record<
 
 const identity = (v: number | Date) => v as unknown as string;
 
+describe('getSeriesText with valueText', () => {
+  const onOff = (v: number | Date) => (v === 1 ? 'on' : v === 0 ? 'off' : String(v));
+
+  it('shows the missing value text for a missing value, not an entry', () => {
+    const { valueText } = getSeriesText(
+      makeTooltipConfig({ showMissingValues: true, missingValueText: 'unavailable' }), makeSeriesConfig(), onOff,
+      makeSlice({ plain: undefined }) as never, false
+    );
+    expect(valueText).toBe('unavailable');
+  });
+
+  it('sizes a filtered placeholder from the text of the series base', () => {
+    const { valueText } = getSeriesText(
+      makeTooltipConfig({ adjustForFiltering: true, filteredValueCharacter: '-' }), makeSeriesConfig(), onOff,
+      makeSlice({ plain: 1 }, { plain: null }, { s1: 0 }) as never, true
+    );
+    expect(valueText).toBe('---');
+  });
+});
+
 describe('getSeriesText', () => {
   it('formats a plain value with its label', () => {
     const { labelText, valueText } = getSeriesText(

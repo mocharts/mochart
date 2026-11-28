@@ -121,6 +121,12 @@ const orMajor = (keyMap: Record<string, Validator>): Validator => {
 const styleOrMajor = () => orMajor(styleKeyMap);
 const fontOrMajor = () => orMajor(fontKeyMap);
 const opacity = () => validators.numberMinMax(0, 1);
+// a key is matched as String(value), so a key a number never prints as ("1.0", "01") could never match
+const isNumberKey = (key: string): boolean => Number.isFinite(Number(key)) && String(Number(key)) === key;
+const valueTextMap: CustomValidator = value => typeof value === 'object' && value !== null && !Array.isArray(value) &&
+  Object.keys(value).every(key => isNumberKey(key) && typeof (value as Record<string, unknown>)[key] === 'string');
+valueTextMap.message = 'should be an object whose keys are numbers written as JavaScript writes them (1, 0.5, -2) and whose values are strings';
+const valueText = () => validators.custom(valueTextMap).withCustomName('valueText');
 const svgColor = () => svgColorValidator;
 const cssColor = () => cssColorValidator;
 
@@ -145,7 +151,8 @@ const configValidators = Object.assign({}, validators, {
   fontOrMajor,
   opacity,
   svgColor,
-  cssColor
+  cssColor,
+  valueText
 });
 
 /** A bound is a number, or a date primitive on a date axis; anything else is another rule's error. */

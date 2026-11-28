@@ -106,6 +106,7 @@ export default function getDescriptions() {
     valueFormat: 'the d3 format string to be applied to the series value when displayed in the tooltip (use null for none, use "auto" for the value axis tick label format when it is set, otherwise an SI-prefixed number with two significant digits at each value\'s own magnitude)',
     valuePrefix: 'the text to prefix series values with when showing them in the tooltip (use null or an empty string for none)',
     valueSuffix: 'the text to append series values with when showing them in the tooltip (use null or an empty string for none)',
+    valueText: 'the text the tooltip shows in place of a series value, keyed by the value, such as { 1: "on", 0: "off" } (use null for none)',
     useTitleForValueLabel: 'whether to use the title value for the valueLabel value when the valueLabel is not set',
     title: 'the title to display for the series in the legend (use null or an empty string for none)',
     shapeStyle: styleStates('the style of the series shape', styleMembers, 'shape', false),

@@ -4514,6 +4514,13 @@ export interface SeriesConfig {
    */
   valueSuffix: string | null;
   /**
+   * The text the tooltip shows in place of a series value, keyed by the value,
+   * such as { 1: "on", 0: "off" } (use null for none).
+   *
+   * @default null
+   */
+  valueText: Record<string, string> | null;
+  /**
    * Whether to use the title value for the valueLabel value when the valueLabel
    * is not set.
    *

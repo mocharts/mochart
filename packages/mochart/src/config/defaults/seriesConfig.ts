@@ -59,6 +59,7 @@ export function getRegularDefaults() {
     valueFormat: AUTO,
     valuePrefix: NONE,
     valueSuffix: NONE,
+    valueText: NONE,
     useTitleForValueLabel: true,
     title: NONE,
     label: {
