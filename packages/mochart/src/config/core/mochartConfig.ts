@@ -1,4 +1,4 @@
-import { NONE } from './constants.js';
+import { NONE, RENDERER_SPAN } from './constants.js';
 import { filterConfig, filterConfigs, getConfigKey } from './configUtils.js';
 import { deepClone, deepMerge, deepMergeAll, withoutUndefined } from './deepMerge.js';
 import { getDefaults, implicitEntrySectionKeys } from '../defaults/mochartConfig.js';
@@ -427,12 +427,14 @@ export default function buildMochartConfig(configWithoutDefaults: unknown, confi
   const seriesConfigsById = configsToIdMap(seriesConfigs, value => value);
   const seriesConfigsOrdered = configsToOrderedList(seriesConfigs);
 
-  addToIdMap(valueAxisSeriesConfigsById, seriesConfigsOrdered, 'axis');
+  // a span series belongs to no value axis, even when it names one
+  const isAxisSeries = (config: ConfigRecord) => !isObject(config) || config.renderer !== RENDERER_SPAN;
+  addToIdMap(valueAxisSeriesConfigsById, seriesConfigsOrdered.filter(isAxisSeries), 'axis');
   addToIdMap(seriesStackSeriesConfigsById, seriesConfigsOrdered, 'stack');
   addToIdMap(seriesGroupSeriesConfigsById, seriesConfigsOrdered, 'group');
 
   assignConfigReferences(seriesStackConfigs, 'axis', 'valueAxisConfig', valueAxisConfigsById, 'seriesStacks');
-  assignConfigReferences(seriesConfigs, 'axis', 'valueAxisConfig', valueAxisConfigsById, 'series');
+  assignConfigReferences(Array.isArray(seriesConfigs) ? seriesConfigs.filter(isAxisSeries) : seriesConfigs, 'axis', 'valueAxisConfig', valueAxisConfigsById, 'series');
   assignConfigReferences(seriesConfigs, 'stack', 'seriesStackConfig', seriesStackConfigsById, 'series');
   assignConfigReferences(seriesConfigs, 'group', 'seriesGroupConfig', seriesGroupConfigsById, 'series');
   assignConfigReferences(seriesConfigs, 'gradient', 'linearGradientConfig', linearGradientConfigsById, 'series');
@@ -543,6 +545,8 @@ export function hasConfigStructureChange(configOld: MochartConfig | null, config
         seriesConfig.labelProperty !== newSeriesConfig.labelProperty ||
         seriesConfig.tooltipProperty !== newSeriesConfig.tooltipProperty ||
         seriesConfig.axis !== newSeriesConfig.axis ||
+        // a span series belongs to no value axis, so becoming one or ceasing to be one moves it between axes
+        (seriesConfig.renderer === RENDERER_SPAN) !== (newSeriesConfig.renderer === RENDERER_SPAN) ||
         seriesConfig.stack !== newSeriesConfig.stack ||
         seriesConfig.group !== newSeriesConfig.group) {
       return true;

@@ -1,5 +1,5 @@
 import { isObject } from './utils.js';
-import { CHART_TYPE_PIE, NONE } from '../core/constants.js';
+import { CHART_TYPE_PIE, NONE, RENDERER_SPAN } from '../core/constants.js';
 import { deepMergeAll } from '../core/deepMerge.js';
 import { configWithAll, filterConfigs, filterConfig, getConfigKey } from '../core/configUtils.js';
 
@@ -46,6 +46,29 @@ function getOnlyIdWithDefaults<T extends { id?: string }>(configs: unknown, conf
   return NONE;
 }
 
+function asConfigList(configs: unknown): Record<string, unknown>[] {
+  return (!Array.isArray(configs) && filterConfig(configs)) ? [configs] : filterConfigs(configs);
+}
+
+/** The ids of the groups a span series references: the sole-group default skips them, since only span series may join them. */
+function getSpanGroupKeys(seriesConfigs: unknown, seriesConfigAll: unknown): Set<string> {
+  const keys = new Set<string>();
+  for (const seriesConfig of configWithAll(asConfigList(seriesConfigs), seriesConfigAll) as Record<string, unknown>[]) {
+    const key = getConfigKey(seriesConfig.group);
+    if (seriesConfig.renderer === RENDERER_SPAN && seriesConfig.group !== undefined && seriesConfig.group !== NONE && key !== null) {
+      keys.add(key);
+    }
+  }
+  return keys;
+}
+
+function getSoleGroupId(groupConfigs: unknown, groupConfigAll: unknown, defaults: SeriesGroupConfig[], spanGroupKeys: Set<string>): string | null {
+  const ids = asConfigList(groupConfigs)
+    .map((groupConfig, i) => getWithDefault(groupConfig, groupConfigAll, defaults[i]!).id)
+    .filter(id => !spanGroupKeys.has(getConfigKey(id) ?? ''));
+  return ids.length === 1 && ids[0] !== undefined ? ids[0] : NONE;
+}
+
 function getConfigCount(configs: unknown): number {
   return Array.isArray(configs) ? filterConfigs(configs).length : (filterConfig(configs) ? 1 : 0);
 }
@@ -67,7 +90,8 @@ export function getDefaults(config: MochartInputConfig | unknown): Record<string
     const soleSeriesStackId = getOnlyIdWithDefaults(inputConfig.seriesStacks, inputConfig.seriesStackDefaults, seriesStackConfigs);
 
     const seriesGroupConfigs = getListOrSingleDefaults<SeriesGroupConfig>(inputConfig.seriesGroups, inputConfig.seriesGroupDefaults, (aConfig, index) => getSeriesGroupDefaults(aConfig, index));
-    const soleSeriesGroupId = getOnlyIdWithDefaults(inputConfig.seriesGroups, inputConfig.seriesGroupDefaults, seriesGroupConfigs);
+    const soleSeriesGroupId = getSoleGroupId(inputConfig.seriesGroups, inputConfig.seriesGroupDefaults, seriesGroupConfigs,
+      getSpanGroupKeys(inputConfig.series, inputConfig.seriesDefaults));
 
     const linearGradientConfigs = getListOrSingleDefaults<LinearGradientConfig>(inputConfig.linearGradients, inputConfig.linearGradientDefaults, (aConfig, index) => getLinearGradientDefaults(aConfig, index));
     const soleLinearGradientConfigId = getOnlyIdWithDefaults(inputConfig.linearGradients, inputConfig.linearGradientDefaults, linearGradientConfigs);

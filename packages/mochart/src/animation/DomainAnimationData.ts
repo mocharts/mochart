@@ -4,7 +4,7 @@ import { getCategoryDataWithRenderAxisDomain, getCategoryDataWithNumericValues }
 
 import { getChartDataWithData, getChartDataWithRenderAxisDomains, getChartDataWithSeriesData } from '../data/ChartData.js';
 
-import { getSeriesDataWithRenderAxisDomains, getSeriesDataWithSeriesBases, getSeriesDataWithDomains, getSeriesBases } from '../data/SeriesData.js';
+import { getSeriesDataWithRenderAxisDomains, getSeriesDataWithSeriesBases, getSeriesDataWithDomains, getSeriesBases, getSeriesValueExtent } from '../data/SeriesData.js';
 
 import { domainKeys, keyColor, keyDomain, keyMarker, positionOrComputedKeys } from '../data/constants.js';
 
@@ -144,12 +144,16 @@ export function withAxisDomainsForIds(baseDomains: AxisDomains, overrideDomains:
   return domains;
 }
 
+// a span series names an axis only as an unused option, so it is on none
+const isOnAxes = (seriesConfig: EnhancedSeriesConfig, axisIds: string[]): boolean =>
+  seriesConfig.valueAxisConfig !== undefined && axisIds.indexOf(seriesConfig.valueAxisConfig.id) !== -1;
+
 function resetSeriesDomainsForAxes(targetDomains: SeriesDomainObjects, sourceDomains: SeriesDomainObjects, seriesConfigs: EnhancedSeriesConfig[], axisIds: string[]): void {
   if (axisIds.length === 0) {
     return;
   }
   for (const seriesConfig of seriesConfigs) {
-    if (axisIds.indexOf(seriesConfig.axis!) !== -1) {
+    if (isOnAxes(seriesConfig, axisIds)) {
       targetDomains[seriesConfig.id] = copySeriesDomain(sourceDomains[seriesConfig.id]);
     }
   }
@@ -161,7 +165,7 @@ export function withSeriesDomainsForAxes(baseDomains: SeriesDomainObjects, overr
   }
   const domains: SeriesDomainObjects = Object.assign(Object.create(null), baseDomains);
   for (const seriesConfig of seriesConfigs) {
-    if (axisIds.indexOf(seriesConfig.axis!) !== -1) {
+    if (isOnAxes(seriesConfig, axisIds)) {
       domains[seriesConfig.id] = overrideDomains[seriesConfig.id];
     }
   }
@@ -603,7 +607,9 @@ function getSeriesDomainDeltas(seriesConfigs: EnhancedSeriesConfig[], fromDomain
   let domainDelta;
   for (const seriesConfig of seriesConfigs) {
     const { id } = seriesConfig;
-    domainDelta = getSeriesDomainDelta(fromDomainObjects[id]!, toDomainObjects[id]!, fromAxisExtents[seriesConfig.axis!]!, logAxisIds.has(seriesConfig.axis!));
+    const { valueAxisConfig } = seriesConfig;
+    domainDelta = getSeriesDomainDelta(fromDomainObjects[id]!, toDomainObjects[id]!, getSeriesValueExtent(seriesConfig, fromAxisExtents),
+      valueAxisConfig !== undefined && logAxisIds.has(valueAxisConfig.id));
     deltaPercentage = Math.max(deltaPercentage, domainDelta.deltaPercentage);
     deltas[id] = domainDelta;
   }

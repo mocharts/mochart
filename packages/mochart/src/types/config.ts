@@ -4329,9 +4329,11 @@ export interface SeriesConfig {
    *
    * Assigns the series to the value axis in `valueAxes` whose `id` matches.
    * With a single configured axis this can be omitted, as it defaults to that
-   * axis id.
+   * axis id. A `span` series belongs to no value axis, so it needs no `axis`
+   * and ignores one that is set.
    *
-   * @default sole axis id
+   * Default:
+   * - `none`: when renderer is span
    */
   axis?: string;
   /**
@@ -4346,7 +4348,8 @@ export interface SeriesConfig {
    * sole stack id when exactly one stack is configured; use `null` to opt a
    * series out.
    *
-   * @default sole stack id
+   * Default:
+   * - `null`: when renderer is span
    */
   stack: string | null;
   /**
@@ -4358,9 +4361,14 @@ export interface SeriesConfig {
    * the group that also share a `stack` share one sub-slot, so stacks placed in
    * the same group become side-by-side stacked columns. Defaults to the sole
    * group id when exactly one series group is configured; use `null` to opt a
-   * series out.
+   * series out. `span` series in one group split the plot height into lanes,
+   * one per series, the first series at the top (at the left on an inverted
+   * plot). A group holds only `span` series or no `span` series. A `span`
+   * series joins a group only when it names one, and the sole group default
+   * leaves out every group a `span` series names.
    *
-   * @default sole group id
+   * Default:
+   * - `null`: when renderer is span
    */
   group: string | null;
   /**
@@ -4390,13 +4398,14 @@ export interface SeriesConfig {
   ignore: boolean;
   /**
    * The shape renderer to use when drawing the series shape (line, area, bar,
-   * none).
+   * span, none).
    *
    * `bar` draws a rectangle per category value, `line` connects the values with
    * a path, `area` fills between the value line and the value axis `base` (or,
-   * when no base is set, the minimum end of the axis), and `none` draws no
-   * shape. Different series in the same chart can use different renderers, e.g.
-   * bars with a line overlay.
+   * when no base is set, the minimum end of the axis), `span` fills the plot
+   * height (the plot width on an inverted plot) wherever the value is not 0,
+   * behind all other series, and `none` draws no shape. Different series in the
+   * same chart can use different renderers, e.g. bars with a line overlay.
    *
    * @default "line"
    */
@@ -4440,6 +4449,7 @@ export interface SeriesConfig {
    * - `true`: when renderer is line
    * - `true`: when renderer is area
    * - `false`: when renderer is none
+   * - `false`: when renderer is span
    */
   animateBaseFromAdjacent: boolean;
   /**

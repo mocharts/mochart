@@ -88,7 +88,7 @@ export default class SeriesLabels extends Renderer<SeriesLabelsProps> {
     const { colorPaletteConfig, seriesConfig, seriesIndex, rawValueAxisDomain, seriesPositionData,
       filteredValues, inverted, focusData, accessibility } = this.props;
     if (seriesConfig.labelProperty !== NONE) {
-      const { valueAxisConfig } = seriesConfig;
+      const valueAxisConfig = seriesConfig.valueAxisConfig!; // a span series, with no axis, draws no labels
       const hasBase = valueAxisConfig.base !== NONE;
       const domainMin = rawValueAxisDomain[0];
       const domainMax = rawValueAxisDomain[1];

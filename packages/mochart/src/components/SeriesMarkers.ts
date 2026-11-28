@@ -85,11 +85,11 @@ export default class SeriesMarkers extends Renderer<SeriesMarkersProps> {
 
       const { length, getDefined, getSeriesPosition, getCategoryPosition, getOffsetCategoryPosition, categoryValueExtent, skipped, skipCategoryIndexMap } = seriesPositionData;
       // a bar marker centers on the bar's own slot (group sub-slot, barWidthFraction), not the category slot
-      const isBar = seriesConfig.renderer === RENDERER_BAR;
+      const isBar = seriesConfig.renderer === RENDERER_BAR; // a span series, with no axis, draws no markers
 
       for (let i = 0; i < length; i++) {
         const skipI = skipped ? skipCategoryIndexMap[i] : i;
-        if (getDefined(null, i) && (missingValueMarkers || hasScalePosition(seriesConfig.valueAxisConfig.scale, max[skipI]))) {
+        if (getDefined(null, i) && (missingValueMarkers || hasScalePosition(seriesConfig.valueAxisConfig!.scale, max[skipI]))) {
           focusPercentage = getCategoryFocusPercentage(categoryFocusPercentages[skipI], seriesFocusPercentage);
           markerFillColor = getSeriesMarkerFillColor(colorPaletteConfig, seriesConfig, seriesIndex, focusPercentage, null, skipI);
           markerStrokeColor = getSeriesMarkerStrokeColor(colorPaletteConfig, seriesConfig, seriesIndex, focusPercentage, null, skipI);

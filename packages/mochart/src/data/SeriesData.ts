@@ -492,10 +492,22 @@ export function calculateValueAxisDomain(valueAxisConfig: EnhancedValueAxisConfi
   return axisDomain;
 }
 
+/** The range a span series' values cover: 0 (off) to 1 (on). */
+const spanValueExtent = 1;
+
+/** The extent a series' value changes are measured against in the update animation: its value axis's, or a span series' 0 to 1. */
+export function getSeriesValueExtent(seriesConfig: EnhancedSeriesConfig, valueAxisExtents: Record<string, number>): number {
+  return seriesConfig.valueAxisConfig === undefined ? spanValueExtent : valueAxisExtents[seriesConfig.valueAxisConfig.id]!;
+}
+
 export function getSeriesBases(seriesConfigs: EnhancedSeriesConfig[], rawSeriesDomains: SeriesDomainObjects, filteredSeriesDomains: SeriesDomainObjects,
   rawValueAxisDomains: Record<string, NullableDomain>, filteredValueAxisDomains: Record<string, NullableDomain>): Record<string, number | null> {
   return arrayToMap(seriesConfigs, idAccessor, seriesConfig => {
-    const valueAxisConfig = seriesConfig.valueAxisConfig!;
+    const { valueAxisConfig } = seriesConfig;
+    // a span series has no value axis, and its base is off
+    if (valueAxisConfig === undefined) {
+      return 0;
+    }
     if (valueAxisConfig.base !== NONE) {
       return valueAxisConfig.base;
     }

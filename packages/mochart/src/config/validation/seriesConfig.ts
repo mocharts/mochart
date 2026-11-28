@@ -3,7 +3,7 @@ import { createStyleValidators, lineMembers, styleMembers } from './styleStateVa
 
 import {
   AUTO, NONE, RENDERERS, CURVE_TYPES, CAP_TYPES, LABEL_POSITIONS, COLOR_INTERPOLATIONS, MARKER_SHAPES, MARKER_SIZE_SCALES,
-  COLOR_SERIES, STYLE_SAME, COLOR_SERIES_INDEX, COLOR_CATEGORY_INDEX, MISSING_VALUE_MODES, RENDERER_AREA, RENDERER_BAR, RENDERER_LINE,
+  COLOR_SERIES, STYLE_SAME, COLOR_SERIES_INDEX, COLOR_CATEGORY_INDEX, MISSING_VALUE_MODES, RENDERER_AREA, RENDERER_BAR, RENDERER_LINE, RENDERER_SPAN,
   CURVE_TYPE_CARDINAL, CURVE_TYPE_CATMULL_ROM
 } from '../core/constants.js';
 import type { DeepPartial, SeriesConfig } from '../../types/config.js';
@@ -36,6 +36,14 @@ const colorPropertySuffix = 'when colorProperty is not ' + NONE;
 const colorPropertyNoneSuffix = 'when colorProperty is ' + NONE;
 const colorBaseSuffix = 'when colorProperty is not ' + NONE + ' and colorScale.base.value is not ' + NONE;
 const colorBaseNoneSuffix = 'when colorProperty is not ' + NONE + ' and colorScale.base.value is ' + NONE;
+
+// a span series fills the plot from its on/off values alone, so it takes no value axis, stack or second data property
+const spanRule = { condition: ({ renderer }: RendererCondition) => renderer === RENDERER_SPAN, suffix: 'when renderer is ' + RENDERER_SPAN };
+const nonSpanRule = { condition: ({ renderer }: RendererCondition) => renderer !== RENDERER_SPAN, suffix: 'when renderer is not ' + RENDERER_SPAN };
+const spanNoneOr = (validator: Validator, config: DeepPartial<SeriesConfig>): Validator => validators.conditional([
+  { ...spanRule, validator: validators.equal(NONE) },
+  { ...nonSpanRule, validator }
+], config);
 
 const stackRule = { condition: ({ stack }: StackCondition) => stack !== NONE, suffix: stackSuffix };
 const stackNoneRule = { condition: ({ stack }: StackCondition) => stack === NONE, suffix: stackNoneSuffix };
@@ -87,13 +95,8 @@ const staticLabelMembers = {
 const staticMembers = {
   id: validators.id(),
   order: validators.integer(),
-  axis: validators.string(),
-  stack: validators.string().orEqual(NONE),
   group: validators.string().orEqual(NONE),
   property: validators.propertyRequired(),
-  rangeProperty: validators.propertyOptional(),
-  markerProperty: validators.propertyOptional(),
-  labelProperty: validators.propertyOptional(),
   tooltipProperty: validators.propertyOptional(),
   allowAbsentDataProperties: validators.boolean(),
   ignore: validators.boolean(),
@@ -182,12 +185,12 @@ export default function getValidators(config: DeepPartial<SeriesConfig>, pieMode
     condition: (condition: PatternCondition) => supportsFill(condition) && condition.gradient === NONE,
     suffix: 'when chart type is pie or renderer is area or bar, and gradient is ' + NONE
   };
-  // a line, an area and a pie slice are one shape per series, so they have no category index to pick a color by
+  // a line, an area and a pie slice are one shape per series, and a span one per run of categories, so they have no category index to pick a color by
   const drawsOneShape = ({ renderer }: RendererCondition) =>
-    pieMode || renderer === RENDERER_LINE || renderer === RENDERER_AREA;
+    pieMode || renderer === RENDERER_LINE || renderer === RENDERER_AREA || renderer === RENDERER_SPAN;
   const shapeStyle = createStyleValidators(allowSame => validators.conditional([
-    { condition: drawsOneShape, suffix: 'when chart type is pie or renderer is line or area', validator: seriesColor(false, allowSame, false) },
-    { condition: (condition: RendererCondition) => !drawsOneShape(condition), suffix: 'when chart type is xy and renderer is not line or area', validator: seriesColor(false, allowSame) }
+    { condition: drawsOneShape, suffix: 'when chart type is pie or renderer is line, area or span', validator: seriesColor(false, allowSame, false) },
+    { condition: (condition: RendererCondition) => !drawsOneShape(condition), suffix: 'when chart type is xy and renderer is not line, area or span', validator: seriesColor(false, allowSame) }
   ], config));
   const labelTextStyle = createStyleValidators(allowSame => validators.conditional([
     { condition: () => pieMode, suffix: 'when chart type is pie', validator: seriesColor(true, allowSame, false) },
@@ -201,11 +204,21 @@ export default function getValidators(config: DeepPartial<SeriesConfig>, pieMode
       ...staticLabelMembers,
       textStyle: labelTextStyle.styleStates(styleMembers)
     }, true),
+    axis: validators.conditional([
+      { ...spanRule, validator: validators.string().orEqual(undefined) },
+      { ...nonSpanRule, validator: validators.string() }
+    ], config),
+    stack: spanNoneOr(validators.string().orEqual(NONE), config),
+    rangeProperty: spanNoneOr(validators.propertyOptional(), config),
+    markerProperty: spanNoneOr(validators.propertyOptional(), config),
+    labelProperty: spanNoneOr(validators.propertyOptional(), config),
     errorLowProperty: validators.conditional([
+      { ...spanRule, validator: validators.equal(NONE) },
       { ...stackRule, validator: validators.equal(NONE) },
       { ...stackNoneRule, validator: validators.propertyOptional() },
     ], config),
     errorHighProperty: validators.conditional([
+      { ...spanRule, validator: validators.equal(NONE) },
       { ...stackRule, validator: validators.equal(NONE) },
       { ...stackNoneRule, validator: validators.propertyOptional() },
     ], config),

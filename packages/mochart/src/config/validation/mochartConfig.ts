@@ -1,7 +1,7 @@
 import validators from './validators.js';
 import { getMessage, getPropertyMessage, getMessages, addWarningMessages, DEFAULT } from './messages.js';
 import type { LocatedValidationMessage } from './messages.js';
-import { CHART_TYPE_PIE, NONE, CONFIG_VERSION, RENDERER_BAR, SCALE_LOG } from '../core/constants.js';
+import { CHART_TYPE_PIE, NONE, CONFIG_VERSION, RENDERER_BAR, RENDERER_SPAN, SCALE_LOG } from '../core/constants.js';
 import { configWithAll, filterConfig, filterConfigs, getConfigKey, getRawIndices } from '../core/configUtils.js';
 import { getConfigWithDefaults, sectionKeyAllMap } from '../core/mochartConfig.js';
 import { getDefaults } from '../defaults/mochartConfig.js';
@@ -85,6 +85,10 @@ export function getFollowSeriesMessage(): string {
 
 export function getStackGroupMessage(): string {
   return 'should equal the id property of a series stack whose series all share this series\' group property';
+}
+
+export function getSpanGroupMessage(): string {
+  return 'should equal the id property of a series group whose series are all "span" series or include no "span" series';
 }
 
 export function getLogCategoryBarMessage(): string {
@@ -220,6 +224,7 @@ export const configWithoutAllValidators: Record<string, ConfigSectionValidator> 
     crossRules: {
       renderer: getLogCategoryBarMessage,
       stack: getStackGroupMessage,
+      group: getSpanGroupMessage,
       followSeries: getFollowSeriesMessage
     }
   },
@@ -360,6 +365,7 @@ function validateConfigInternal(configWithoutDefaults: unknown, configDefaults: 
     }
     validateFollowSeries(config, configWithoutDefaults, errors, errorDetails);
     validateStackGroups(config, configWithoutDefaults, errors, errorDetails);
+    validateSpanGroups(config, configWithoutDefaults, errors, errorDetails);
     validateLogCategoryBars(config, configWithoutDefaults, errors, errorDetails);
     validateGradientIds(config, configWithoutDefaults, errors, errorDetails);
     validateAxisBounds(config, configWithoutDefaults, errors, errorDetails);
@@ -660,6 +666,39 @@ function validateStackGroups(config: ConfigRecord, configWithoutDefaults: Config
     const reportIndex = rawIndices?.[i] ?? i;
     errors.push(getPropertyMessage('series', 'stack', message, reportIndex));
     errorDetails.push({ path: ['series', reportIndex, 'stack'], message });
+  }
+}
+
+// span series split the plot height between them, and other series a category slot, so a group holds one kind
+function validateSpanGroups(config: ConfigRecord, configWithoutDefaults: ConfigRecord, errors: string[], errorDetails: LocatedValidationMessage[]): void {
+  const seriesSections = config['series'];
+  if (!Array.isArray(seriesSections)) {
+    return;
+  }
+  const groupSpans: Record<string, boolean> = Object.create(null); // null proto: ids like "__proto__" must be storable
+  const rawIndices = getRawIndices(configWithoutDefaults['series']);
+  for (let i = 0; i < seriesSections.length; i++) {
+    const section = seriesSections[i];
+    if (!isConfigRecord(section)) {
+      continue;
+    }
+    const group = section['group'];
+    const groupKey = getConfigKey(group);
+    if (groupKey === null || group === undefined || group === NONE) {
+      continue;
+    }
+    const span = section['renderer'] === RENDERER_SPAN;
+    if (!(groupKey in groupSpans)) {
+      groupSpans[groupKey] = span;
+      continue;
+    }
+    if (groupSpans[groupKey] === span) {
+      continue;
+    }
+    const message = getSpanGroupMessage() + ': ' + JSON.stringify(group);
+    const reportIndex = rawIndices?.[i] ?? i;
+    errors.push(getPropertyMessage('series', 'group', message, reportIndex));
+    errorDetails.push({ path: ['series', reportIndex, 'group'], message });
   }
 }
 

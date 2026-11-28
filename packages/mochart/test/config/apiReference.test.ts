@@ -34,7 +34,7 @@ describe('api reference model', () => {
       expect(entry.usedBy.length, `${entry.name} has no uses`).toBeGreaterThan(0);
     }
     const renderer = entries.find(entry => entry.name === 'RendererType');
-    expect(renderer?.values).toEqual(['bar', 'line', 'area', 'none']);
+    expect(renderer?.values).toEqual(['bar', 'line', 'area', 'none', 'span']);
     expect(renderer?.usedBy).toEqual([{ label: 'series.renderer', link: '/reference/series#series.renderer' }]);
   });
 });

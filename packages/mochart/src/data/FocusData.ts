@@ -275,9 +275,12 @@ function getSeriesFocusDomainPercentages(mochartConfig: EnhancedMochartConfig, s
     if (isFocused(focusedSeriesId)) {
       const seriesConfig = mochartConfig.seriesById[focusedSeriesId];
       const { seriesBases, raw, filtered } = seriesData;
-      const { id } = seriesConfig;
-      const axis = seriesConfig.axis!;
-      const valueAxisConfig = seriesConfig.valueAxisConfig!;
+      const { id, valueAxisConfig } = seriesConfig;
+      // a span series has no value axis to mark its values on
+      if (valueAxisConfig === undefined) {
+        return seriesPercentages;
+      }
+      const axis = valueAxisConfig.id;
       // reversed flips the scale range, so it flips whether pixel position grows with the value
       const ascending = mochartConfig.plot.inverted !== valueAxisConfig.reversed;
       const axisDomains = valueAxisConfig.adjustForFiltering ? filtered.renderAxisDomains : raw.renderAxisDomains;
@@ -291,7 +294,7 @@ function getSeriesFocusDomainPercentages(mochartConfig: EnhancedMochartConfig, s
       // the focused series plus its same-axis followSeries followers, so a composite
       // mark like a candlestick highlights its full extent (wick included)
       const focusedSeriesConfigs = [seriesConfig,
-        ...mochartConfig.series.filter(config => config.followSeries === id && config.axis === axis)];
+        ...mochartConfig.series.filter(config => config.followSeries === id && config.valueAxisConfig?.id === axis)];
 
       if (isFocused(focusedCategoryIndex)) {
         let seriesCategoryValues: number[] = [];
@@ -361,8 +364,10 @@ function getValueAxisComputedFocusDomainPercentages(mochartConfig: EnhancedMocha
   const { valueAxes: valueAxisConfigs } = mochartConfig;
   const valueAxisPercentages = arrayToMap(valueAxisConfigs, idAccessor, (): number[] => []);
   if (isFocused(focusedSeriesId)) {
-    const seriesConfig = mochartConfig.seriesById[focusedSeriesId];
-    valueAxisPercentages[seriesConfig.axis!] = seriesPercentages;
+    const { valueAxisConfig } = mochartConfig.seriesById[focusedSeriesId];
+    if (valueAxisConfig !== undefined) {
+      valueAxisPercentages[valueAxisConfig.id] = seriesPercentages;
+    }
   }
   return valueAxisPercentages;
 }

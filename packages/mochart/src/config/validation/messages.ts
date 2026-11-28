@@ -229,7 +229,12 @@ export function getMessages(sectionKey: string, allKey: string | undefined, uniq
         errorDetails.push({ path: messagePath(allKey ?? sectionKey, undefined, excludedAllKey), message });
       }
 
-      const allKeys = definedKeys(all).filter(allKey => uniqueAllKeys.indexOf(allKey) === -1 && excludedAllKeys.indexOf(allKey) === -1);
+      // the first entry is checked only for the all-config values it inherits; an object it sets is merged
+      // with the all-config's, so only a value it replaces whole (a scalar, null or an array) is not inherited
+      const overriddenKeys = !onlyAll && objectValidator(section) && isConfigObject(section)
+        ? definedKeys(section).filter(key => !isPlainObject(section[key])) : [];
+      const allKeys = definedKeys(all).filter(allKey => uniqueAllKeys.indexOf(allKey) === -1 && excludedAllKeys.indexOf(allKey) === -1 &&
+        overriddenKeys.indexOf(allKey) === -1);
       const allValidators = objectWithKeys(validatorMap, allKeys);
 
       addErrorMessagesInternal(allKey ?? sectionKey, all, allValidators, errorMessages, errorDetails);

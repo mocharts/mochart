@@ -404,6 +404,15 @@ describe('all-config values under later entries\' conditional rules', () => {
     expect(gradientErrors[0]).toMatch(/^seriesDefaults - gradient/);
   });
 
+  it('does not report a value the first entry overrides', () => {
+    expect(errorsFor({
+      version: V, categoryAxis: { property: 'c' },
+      linearGradients: [{ id: 'LG0', stops: [{ offset: 0, color: 'red', opacity: 1 }, { offset: 1, color: 'blue', opacity: 1 }] }],
+      seriesDefaults: { gradient: 'LG0' },
+      series: [{ property: 'q', renderer: 'line', gradient: null }, { property: 'p', renderer: 'bar' }]
+    })).toEqual([]);
+  });
+
   it('does not report an inherited value the entry itself overrides', () => {
     expect(errorsFor({
       version: V, categoryAxis: { property: 'c' },

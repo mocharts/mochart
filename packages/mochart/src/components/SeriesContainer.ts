@@ -9,6 +9,7 @@ import { moveRovingFocus, seriesNodesInConfigOrder, resolveRovingId, focusedSeri
 import SeriesBackground from './SeriesBackground.js';
 import type { SeriesShapeA11yProps } from './SeriesBackground.js';
 import Series from './Series.js';
+import { nullDomain } from '../data/DomainData.js';
 import type { EnhancedMochartConfig } from '../types/enhanced.js';
 import type { CategoryAxisData, ValueAxisData, SeriesData, StackData } from '../types/data.js';
 import type { FocusData } from '../types/animation.js';
@@ -110,8 +111,10 @@ export default class SeriesContainer extends Renderer<SeriesContainerProps, Seri
     const focusedSeries = focusedSeriesNode(this.root.node);
 
     this.series.sync(orderedSeriesConfigs.map(seriesConfig => {
-      const { id, axis } = seriesConfig;
+      const { id, valueAxisConfig } = seriesConfig;
       const index = seriesConfigIndicesById[seriesConfig.id];
+      // a span series has no value axis
+      const axis = valueAxisConfig?.id;
 
       return {
         key: 'series-' + id,
@@ -119,8 +122,8 @@ export default class SeriesContainer extends Renderer<SeriesContainerProps, Seri
         props: { categoryAxisConfig, colorPaletteConfig, chartFont: mochartConfig.chart.font,
           seriesConfig, seriesIndex: index, stackData,
           seriesLayoutInfo, focusData, categoryValueData,
-          valueAxisScale: valueAxisData.axisScales[axis!], clipOverflow,
-          rawValueAxisDomain: rawValueAxisDomains[axis!], rawDomains: rawDomains[id],
+          valueAxisScale: axis !== undefined ? valueAxisData.axisScales[axis]! : null, clipOverflow,
+          rawValueAxisDomain: axis !== undefined ? rawValueAxisDomains[axis]! : nullDomain, rawDomains: rawDomains[id],
           filteredValues: filteredValues[id],
           gradientIdMap, patternIdMap, onFocus, onSeriesShapeClick, accessibility,
           tabStop: id === effectiveRovingId }

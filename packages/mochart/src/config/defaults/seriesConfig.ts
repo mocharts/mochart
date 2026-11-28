@@ -1,5 +1,5 @@
 import {
-  AUTO, NONE, RENDERER_AREA, RENDERER_BAR, RENDERER_LINE, RENDERER_NONE, MARKER_SHAPE_CIRCLE, MARKER_SIZE_SCALE_SQRT, CURVE_TYPE_LINEAR,
+  AUTO, NONE, RENDERER_AREA, RENDERER_BAR, RENDERER_LINE, RENDERER_NONE, RENDERER_SPAN, MARKER_SHAPE_CIRCLE, MARKER_SIZE_SCALE_SQRT, CURVE_TYPE_LINEAR,
   STYLE_SAME, COLOR_SERIES, COLOR_SERIES_INDEX, COLOR_CATEGORY_INDEX, COLOR_CURRENT, LABEL_POSITION_CENTER,
   COLOR_INTERPOLATION_HCL, MISSING_VALUE_MODE_BREAK, STYLE_STATES
 } from '../core/constants.js';
@@ -147,6 +147,7 @@ const followSeriesNoneSuffix = 'when followSeries is ' + NONE;
 const nonColorRendererSuffix = 'when chart type is not xy or renderer is not bar';
 const colorRendererSuffix = 'when chart type is xy and renderer is bar';
 const pieChartSuffix = 'when chart type is pie';
+const spanRule = { condition: ({ renderer }: SeriesConfig) => renderer === RENDERER_SPAN, suffix: 'when renderer is ' + RENDERER_SPAN };
 
 export function getConditionalDefaults(configWithRegularDefaults: SeriesConfig, index: number, soleValueAxisId: string | null, soleSeriesStackId: string | null, soleSeriesGroupId: string | null, soleGradientConfigId: string | null, solePatternConfigId: string | null, pieMode = false) {
   return {
@@ -157,12 +158,15 @@ export function getConditionalDefaults(configWithRegularDefaults: SeriesConfig, 
       { ...defaultRule, default: index, defaultText: '${index}' }
     ], configWithRegularDefaults, index),
     axis: conditionalDefault([
+      { ...spanRule, default: undefined },
       { ...defaultRule, default: soleValueAxisId === null ? undefined : soleValueAxisId, defaultText: 'sole axis id' }
     ], configWithRegularDefaults, index),
     stack: conditionalDefault([
+      { ...spanRule, default: NONE },
       { ...defaultRule, default: soleSeriesStackId, defaultText: 'sole stack id' }
     ], configWithRegularDefaults, index),
     group: conditionalDefault([
+      { ...spanRule, default: NONE },
       { ...defaultRule, default: soleSeriesGroupId, defaultText: 'sole group id' }
     ], configWithRegularDefaults, index),
     gradient: conditionalDefault([
@@ -178,6 +182,7 @@ export function getConditionalDefaults(configWithRegularDefaults: SeriesConfig, 
       { condition: ({ renderer }) => renderer === RENDERER_LINE, suffix: 'when renderer is ' + RENDERER_LINE, default: true },
       { condition: ({ renderer }) => renderer === RENDERER_AREA, suffix: 'when renderer is ' + RENDERER_AREA, default: true },
       { condition: ({ renderer }) => renderer === RENDERER_NONE, suffix: 'when renderer is ' + RENDERER_NONE, default: false },
+      { ...spanRule, default: false },
       { ...defaultRule, default: false }
     ], configWithRegularDefaults, index),
     shapeStyle: {
@@ -188,6 +193,7 @@ export function getConditionalDefaults(configWithRegularDefaults: SeriesConfig, 
           { condition: ({ renderer }) => renderer === RENDERER_LINE, suffix: 'when renderer is ' + RENDERER_LINE, default: 0.9 },
           { condition: ({ renderer }) => renderer === RENDERER_AREA, suffix: 'when renderer is ' + RENDERER_AREA, default: 0.8 },
           { condition: ({ renderer }) => renderer === RENDERER_NONE, suffix: 'when renderer is ' + RENDERER_NONE, default: 0.9 },
+          { ...spanRule, default: 0.8 },
           { ...defaultRule, default: 0.8 }
         ], configWithRegularDefaults, index),
         strokeWidth: conditionalDefault([
@@ -196,12 +202,14 @@ export function getConditionalDefaults(configWithRegularDefaults: SeriesConfig, 
           { condition: ({ renderer }) => renderer === RENDERER_LINE, suffix: 'when renderer is ' + RENDERER_LINE, default: 3 },
           { condition: ({ renderer }) => renderer === RENDERER_AREA, suffix: 'when renderer is ' + RENDERER_AREA, default: 0 },
           { condition: ({ renderer }) => renderer === RENDERER_NONE, suffix: 'when renderer is ' + RENDERER_NONE, default: 0 },
+          { ...spanRule, default: 0 },
           { ...defaultRule, default: 1 }
         ], configWithRegularDefaults, index),
         fillOpacity: conditionalDefault([
           { condition: () => pieMode, suffix: pieChartSuffix, default: 0.9 },
           { condition: ({ renderer }) => renderer === RENDERER_BAR, suffix: 'when renderer is ' + RENDERER_BAR, default: 0.8 },
           { condition: ({ renderer }) => renderer === RENDERER_AREA, suffix: 'when renderer is ' + RENDERER_AREA, default: 0.8 },
+          { ...spanRule, default: 0.25 },
           { ...defaultRule, default: 0.8 }
         ], configWithRegularDefaults, index)
       },
@@ -212,6 +220,7 @@ export function getConditionalDefaults(configWithRegularDefaults: SeriesConfig, 
           { condition: ({ renderer }) => renderer === RENDERER_LINE, suffix: 'when renderer is ' + RENDERER_LINE, default: 1 },
           { condition: ({ renderer }) => renderer === RENDERER_AREA, suffix: 'when renderer is ' + RENDERER_AREA, default: 1 },
           { condition: ({ renderer }) => renderer === RENDERER_NONE, suffix: 'when renderer is ' + RENDERER_NONE, default: 1 },
+          { ...spanRule, default: 1 },
           { ...defaultRule, default: 1 }
         ], configWithRegularDefaults, index),
         strokeWidth: conditionalDefault([
@@ -220,12 +229,14 @@ export function getConditionalDefaults(configWithRegularDefaults: SeriesConfig, 
           { condition: ({ renderer }) => renderer === RENDERER_LINE, suffix: 'when renderer is ' + RENDERER_LINE, default: 4 },
           { condition: ({ renderer }) => renderer === RENDERER_AREA, suffix: 'when renderer is ' + RENDERER_AREA, default: 1 },
           { condition: ({ renderer }) => renderer === RENDERER_NONE, suffix: 'when renderer is ' + RENDERER_NONE, default: 0 },
+          { ...spanRule, default: 0 },
           { ...defaultRule, default: 1 }
         ], configWithRegularDefaults, index),
         fillOpacity: conditionalDefault([
           { condition: () => pieMode, suffix: pieChartSuffix, default: 1 },
           { condition: ({ renderer }) => renderer === RENDERER_BAR, suffix: 'when renderer is ' + RENDERER_BAR, default: 1 },
           { condition: ({ renderer }) => renderer === RENDERER_AREA, suffix: 'when renderer is ' + RENDERER_AREA, default: 1 },
+          { ...spanRule, default: 0.4 },
           { ...defaultRule, default: 1 }
         ], configWithRegularDefaults, index)
       },
@@ -236,6 +247,7 @@ export function getConditionalDefaults(configWithRegularDefaults: SeriesConfig, 
           { condition: ({ renderer }) => renderer === RENDERER_LINE, suffix: 'when renderer is ' + RENDERER_LINE, default: 0.8 },
           { condition: ({ renderer }) => renderer === RENDERER_AREA, suffix: 'when renderer is ' + RENDERER_AREA, default: 0.5 },
           { condition: ({ renderer }) => renderer === RENDERER_NONE, suffix: 'when renderer is ' + RENDERER_NONE, default: 0.8 },
+          { ...spanRule, default: 0.5 },
           { ...defaultRule, default: 1 }
         ], configWithRegularDefaults, index),
         strokeWidth: conditionalDefault([
@@ -244,12 +256,14 @@ export function getConditionalDefaults(configWithRegularDefaults: SeriesConfig, 
           { condition: ({ renderer }) => renderer === RENDERER_LINE, suffix: 'when renderer is ' + RENDERER_LINE, default: 2 },
           { condition: ({ renderer }) => renderer === RENDERER_AREA, suffix: 'when renderer is ' + RENDERER_AREA, default: 0 },
           { condition: ({ renderer }) => renderer === RENDERER_NONE, suffix: 'when renderer is ' + RENDERER_NONE, default: 0 },
+          { ...spanRule, default: 0 },
           { ...defaultRule, default: 1 }
         ], configWithRegularDefaults, index),
         fillOpacity: conditionalDefault([
           { condition: () => pieMode, suffix: pieChartSuffix, default: 0.8 },
           { condition: ({ renderer }) => renderer === RENDERER_BAR, suffix: 'when renderer is ' + RENDERER_BAR, default: 0.5 },
           { condition: ({ renderer }) => renderer === RENDERER_AREA, suffix: 'when renderer is ' + RENDERER_AREA, default: 0.5 },
+          { ...spanRule, default: 0.1 },
           { ...defaultRule, default: 1 }
         ], configWithRegularDefaults, index)
       }

@@ -44,7 +44,8 @@ interface SeriesProps {
   seriesLayoutInfo: LayoutInfo;
   focusData: FocusData | null;
   categoryValueData: CategoryAxisData['valueData'];
-  valueAxisScale: AxisScale;
+  /** null for a span series, which has no value axis. */
+  valueAxisScale: AxisScale | null;
   /** The widest plot.clipOverflow side: how far past the plot a clipped position must lie. */
   clipOverflow: number;
   rawValueAxisDomain: NullableDomain;
@@ -212,7 +213,7 @@ export default class Series extends Renderer<SeriesProps, SeriesState> {
 
   computeSeriesPositionData(props: SeriesProps): Pick<SeriesState, 'seriesPositionData'> {
     const { categoryAxisConfig, seriesConfig, categoryValueData, valueAxisScale, filteredValues, seriesLayoutInfo, clipOverflow } = props;
-    const seriesPositionData = filteredValues.plain !== null ? getSeriesPositionData(categoryAxisConfig, seriesConfig, categoryValueData, valueAxisScale, filteredValues, seriesLayoutInfo, clipOverflow) : null;
+    const seriesPositionData = filteredValues.plain !== null && valueAxisScale !== null ? getSeriesPositionData(categoryAxisConfig, seriesConfig, categoryValueData, valueAxisScale, filteredValues, seriesLayoutInfo, clipOverflow) : null;
     return {
       seriesPositionData
     };

@@ -4,7 +4,7 @@ import type { EnhancedSeriesConfig } from '../../src/types/enhanced';
 
 
 function seriesConfig(overrides: Partial<EnhancedSeriesConfig> = {}): EnhancedSeriesConfig {
-  return { id: 'S0', axis: 'VA0', useAxisFocus: true, ...overrides } as EnhancedSeriesConfig;
+  return { id: 'S0', axis: 'VA0', valueAxisConfig: { id: 'VA0' }, useAxisFocus: true, ...overrides } as EnhancedSeriesConfig;
 }
 
 describe('getSeriesFocusPercentage', () => {
@@ -39,6 +39,11 @@ describe('getSeriesFocusPercentage', () => {
   it('returns null when the axis or series entry is missing', () => {
     expect(getSeriesFocusPercentage(seriesConfig(), {}, { S0: 0.5 })).toBeNull();
     expect(getSeriesFocusPercentage(seriesConfig(), { VA0: 0.75 }, {})).toBeNull();
-    expect(getSeriesFocusPercentage(seriesConfig({ axis: undefined }), { VA0: 0.75 }, { S0: 0.5 })).toBeNull();
+  });
+
+  it('uses only the series focus for a span series, which has no value axis even when it names one', () => {
+    const span = seriesConfig({ renderer: 'span', valueAxisConfig: undefined });
+    expect(getSeriesFocusPercentage(span, { VA0: 0.75 }, { S0: 0.5 })).toBe(0.5);
+    expect(getSeriesFocusPercentage(span, { VA0: -1 }, { S0: null })).toBeNull();
   });
 });

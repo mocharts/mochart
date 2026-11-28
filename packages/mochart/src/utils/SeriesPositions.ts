@@ -43,7 +43,8 @@ export function getPastMinimumPosition(valueAxisScale: AxisScale, clipOverflow: 
 }
 
 export function getSeriesPositionData(categoryAxisConfig: CategoryAxisConfig, seriesConfig: EnhancedSeriesConfig, categoryValueData: CategoryAxisData['valueData'], valueAxisScale: AxisScale, valueObject: SeriesValueObject, seriesLayoutInfo: LayoutInfo, clipOverflow = 0): SeriesPositionData {
-  const { valueAxisConfig, seriesGroupConfig, missingValueMode, partialRangeIsMissing, group, stack, rangeProperty, renderer } = seriesConfig;
+  const { seriesGroupConfig, missingValueMode, partialRangeIsMissing, group, stack, rangeProperty, renderer } = seriesConfig;
+  const valueAxisConfig = seriesConfig.valueAxisConfig!; // never a span series, which has no axis and draws from its own geometry
   const { widthFraction: barWidthFraction, alignFraction: barAlignFraction } = seriesConfig.bar;
   const { spacingInfo, positions: categoryPositions } = categoryValueData;
   const { base } = valueAxisConfig;

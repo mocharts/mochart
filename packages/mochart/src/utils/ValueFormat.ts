@@ -107,24 +107,26 @@ export function getSeriesFormats(seriesConfigs: EnhancedSeriesConfig[]): Record<
 }
 
 /** The numeric formatting a series applies to its values, before any prefix/suffix. */
-function getSeriesValueFormatter(seriesConfig: EnhancedSeriesConfig, valueAxisConfig: EnhancedValueAxisConfig): ValueFormatter {
+function getSeriesValueFormatter(seriesConfig: EnhancedSeriesConfig, valueAxisConfig: EnhancedValueAxisConfig | undefined): ValueFormatter {
   if (seriesConfig.valueFormat === NONE) {
     return value => value;
   }
   if (seriesConfig.valueFormat === AUTO) {
-    if (valueAxisConfig.tickLabel.format === NONE) {
+    // a span series has no value axis, so it formats as an axis with an "auto" format would
+    const axisFormat = valueAxisConfig === undefined ? AUTO : valueAxisConfig.tickLabel.format;
+    if (axisFormat === NONE) {
       return value => value;
     }
     // each value at its own magnitude, never through the axis scale's tickFormat: a linear scale's fixes one prefix from
     // the domain maximum, printing 4.5 as 0.00k on an axis to 1000, and a log scale's blanks most values
-    const formatter = valueAxisConfig.tickLabel.format === AUTO ? getAutoPerValueNumberFormat(autoValuePrecision) : getPerValueNumberFormat(valueAxisConfig.tickLabel.format);
+    const formatter = axisFormat === AUTO ? getAutoPerValueNumberFormat(autoValuePrecision) : getPerValueNumberFormat(axisFormat);
     return value => formatter(value as number);
   }
   const formatter = format(seriesConfig.valueFormat);
   return value => formatter(value as number);
 }
 
-export function getSeriesFormat(seriesConfig: EnhancedSeriesConfig, valueAxisConfig: EnhancedValueAxisConfig): ValueFormatter {
+export function getSeriesFormat(seriesConfig: EnhancedSeriesConfig, valueAxisConfig: EnhancedValueAxisConfig | undefined): ValueFormatter {
   // valuePrefix/valueSuffix decorate the series value, which is what the tooltip shows
   return applyValueText(seriesConfig.valueText, applyAffixes(seriesConfig.valuePrefix, seriesConfig.valueSuffix,
     getSeriesValueFormatter(seriesConfig, valueAxisConfig)));

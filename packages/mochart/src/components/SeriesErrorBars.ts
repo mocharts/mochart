@@ -67,7 +67,7 @@ export default class SeriesErrorBars extends Renderer<SeriesErrorBarsProps> {
       const capHalfSize = (isBar ? Math.min(errorBarCapSize, categoryValueExtent) : errorBarCapSize) / 2;
 
       // an end at or below 0 has no place on a log axis, so it runs off past the minimum end like data beyond an explicit min
-      const log = seriesConfig.valueAxisConfig.scale === SCALE_LOG;
+      const log = seriesConfig.valueAxisConfig!.scale === SCALE_LOG; // a span series, with no axis, draws no error bars
       const getEndPosition = (value: number) => log && value <= 0 ? getPastMinimumPosition(valueAxisScale, clipOverflow) : Math.floor(valueAxisScale(value));
 
       const errorBars: ErrorBarItem[] = [];

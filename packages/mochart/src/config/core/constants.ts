@@ -180,9 +180,10 @@ export const RENDERER_BAR = 'bar';
 export const RENDERER_LINE = 'line';
 export const RENDERER_AREA = 'area';
 export const RENDERER_NONE = 'none';
+export const RENDERER_SPAN = 'span';
 
 export const RENDERERS = [
-  RENDERER_BAR, RENDERER_LINE, RENDERER_AREA, RENDERER_NONE
+  RENDERER_BAR, RENDERER_LINE, RENDERER_AREA, RENDERER_NONE, RENDERER_SPAN
 ];
 
 export const PATTERN_TYPE_LINES = 'lines';
@@ -329,7 +330,7 @@ export type PieTooltipValueType =
 export type Scale = typeof SCALE_ORDINAL | typeof SCALE_LINEAR | typeof SCALE_LOG;
 export type ValueAxisScale = typeof SCALE_LINEAR | typeof SCALE_LOG;
 export type DataType = typeof TYPE_STRING | typeof TYPE_NUMBER | typeof TYPE_DATE;
-export type RendererType = typeof RENDERER_BAR | typeof RENDERER_LINE | typeof RENDERER_AREA | typeof RENDERER_NONE;
+export type RendererType = typeof RENDERER_BAR | typeof RENDERER_LINE | typeof RENDERER_AREA | typeof RENDERER_NONE | typeof RENDERER_SPAN;
 export type PatternType = typeof PATTERN_TYPE_LINES | typeof PATTERN_TYPE_CROSSHATCH | typeof PATTERN_TYPE_DOTS;
 export type CurveType =
   typeof CURVE_TYPE_LINEAR | typeof CURVE_TYPE_MONOTONE_X | typeof CURVE_TYPE_MONOTONE_Y | typeof CURVE_TYPE_BASIS |

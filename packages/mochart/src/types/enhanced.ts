@@ -15,7 +15,8 @@ export interface EnhancedValueAxisConfig extends ValueAxisConfig {
 }
 
 export interface EnhancedSeriesConfig extends SeriesConfig {
-  valueAxisConfig: EnhancedValueAxisConfig;
+  /** Absent on a span series, which belongs to no value axis. */
+  valueAxisConfig?: EnhancedValueAxisConfig;
   seriesStackConfig?: EnhancedSeriesStackConfig;
   seriesGroupConfig?: EnhancedSeriesGroupConfig;
   linearGradientConfig?: LinearGradientConfig;

@@ -9,7 +9,12 @@ export function leaderSeriesId(mochartConfig: EnhancedMochartConfig, seriesId: s
 }
 
 export function getSeriesFocusPercentage(seriesConfig: EnhancedSeriesConfig, valueAxisFocusPercentages: FocusPercentageMap, seriesFocusPercentages: FocusPercentageMap): number | null {
-  const { id, axis, useAxisFocus } = seriesConfig;
+  const { id, useAxisFocus, valueAxisConfig } = seriesConfig;
+  // a span series has no value axis, so only its own focus applies
+  if (valueAxisConfig === undefined) {
+    return seriesFocusPercentages[id] ?? null;
+  }
+  const axis = valueAxisConfig.id;
   if (axis !== undefined && valueAxisFocusPercentages[axis] !== undefined && seriesFocusPercentages[id] !== undefined) {
     const seriesFocusPercentage = seriesFocusPercentages[id];
     return (useAxisFocus && valueAxisFocusPercentages[axis] !== null) ?

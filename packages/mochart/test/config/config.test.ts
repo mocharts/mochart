@@ -205,7 +205,7 @@ describe('config validation', () => {
     expect(mochartConfig.validation).toEqual({
       valid: false,
       errors: [
-        'seriesDefaults - shapeStyle.normal.fillColor - should be a valid svg color (or "none" / "currentColor") or be one of [ "seriesIndex" ] when chart type is pie or renderer is line or area: "#WWW"'
+        'seriesDefaults - shapeStyle.normal.fillColor - should be a valid svg color (or "none" / "currentColor") or be one of [ "seriesIndex" ] when chart type is pie or renderer is line, area or span: "#WWW"'
       ],
       warnings: []
     });
@@ -228,7 +228,7 @@ describe('config validation', () => {
     expect(mochartConfig.validation).toEqual({
       valid: false,
       errors: [
-        'seriesDefaults - shapeStyle.normal.fillColor - should be a valid svg color (or "none" / "currentColor") or be one of [ "seriesIndex" ] when chart type is pie or renderer is line or area: "#WWW"'
+        'seriesDefaults - shapeStyle.normal.fillColor - should be a valid svg color (or "none" / "currentColor") or be one of [ "seriesIndex" ] when chart type is pie or renderer is line, area or span: "#WWW"'
       ],
       warnings: []
     });
@@ -251,8 +251,8 @@ describe('config validation', () => {
     expect(mochartConfig.validation).toEqual({
       valid: false,
       errors: [
-        'seriesDefaults - shapeStyle.normal.fillColor - should be a valid svg color (or "none" / "currentColor") or be one of [ "seriesIndex" ] when chart type is pie or renderer is line or area: "#WWW"',
-        'series[0] - shapeStyle.normal.fillColor - should be a valid svg color (or "none" / "currentColor") or be one of [ "seriesIndex" ] when chart type is pie or renderer is line or area: "#ZZZ"'
+        'seriesDefaults - shapeStyle.normal.fillColor - should be a valid svg color (or "none" / "currentColor") or be one of [ "seriesIndex" ] when chart type is pie or renderer is line, area or span: "#WWW"',
+        'series[0] - shapeStyle.normal.fillColor - should be a valid svg color (or "none" / "currentColor") or be one of [ "seriesIndex" ] when chart type is pie or renderer is line, area or span: "#ZZZ"'
       ],
       warnings: []
     });
@@ -373,7 +373,7 @@ describe('ignored entries and sole-id defaults', () => {
       valueAxes: [{ id: 'a' }, { id: 'b' }]
     });
     expect(mochartConfig.validation.valid).toBe(false);
-    expect(mochartConfig.validation.errors).toEqual(['series[0] - axis - should be a string: undefined']);
+    expect(mochartConfig.validation.errors).toEqual(['series[0] - axis - should be a string when renderer is not span: undefined']);
   });
 });
 

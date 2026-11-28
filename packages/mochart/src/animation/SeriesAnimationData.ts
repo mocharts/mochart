@@ -5,7 +5,7 @@ import { getCategoryDataWithRenderAxisDomain, getCategoryDataFromValues, getCate
 import { getMaxDomain, getSafeDomainExtent } from '../data/DomainData.js';
 
 import { getSeriesContainerVisibleSeriesCounts, getSeriesDataWithRenderAxisDomains, getSeriesDataWithSeriesValues,
-  getSeriesDataWithDomains, setMinMax } from '../data/SeriesData.js';
+  getSeriesDataWithDomains, setMinMax, getSeriesValueExtent } from '../data/SeriesData.js';
 
 import { createArrayFilledWithMissing, createArrayWithValueIfNotMissing, copyArrayWithValueIfNotMissing,
   areMapsEqual, setArrayValuesIfOneIsMissing,
@@ -183,7 +183,8 @@ export function getTransitionValueChangeData(mochartConfig: EnhancedMochartConfi
  */
 function setLogAxisMissingValues(seriesConfigs: EnhancedSeriesConfig[], seriesDataSets: SeriesData[]): void {
   for (const seriesConfig of seriesConfigs) {
-    if (seriesConfig.valueAxisConfig!.scale !== SCALE_LOG) {
+    // a span series has no value axis, and its 0 means off, not a value the log axis can't draw
+    if (seriesConfig.valueAxisConfig?.scale !== SCALE_LOG) {
       continue;
     }
     for (const seriesData of seriesDataSets) {
@@ -522,7 +523,7 @@ function setAllBaseValuesForChanges(seriesConfigs: EnhancedSeriesConfig[], start
     const endFilteredValueObject = endSeriesData.filtered.values[id];
 
     if (seriesConfig.animateBaseFromAdjacent) {
-      const log = seriesConfig.valueAxisConfig!.scale === SCALE_LOG;
+      const log = seriesConfig.valueAxisConfig?.scale === SCALE_LOG;
       setAdjacentValuesForChanges(startValueObject, endValueObject, categoryCoordinates, false, startValueObject, endValueObject, log);
       setAdjacentValuesForChanges(startFilteredValueObject, endFilteredValueObject, categoryCoordinates, true, startValueObject, endValueObject, log);
     }
@@ -708,9 +709,9 @@ function createRawValueDeltaData(mochartConfig: EnhancedMochartConfig, startValu
 
   const seriesConfigs = mochartConfig.series;
   for (const seriesConfig of seriesConfigs) {
-    const { id, axis } = seriesConfig;
+    const { id, valueAxisConfig } = seriesConfig;
     deltaObject = createRawValueDeltaDataObject(startValueObjects[id], endValueObjects[id],
-      valueAxisExtents[axis!]!, seriesDomains[id]!, logFloors[axis!] ?? null);
+      getSeriesValueExtent(seriesConfig, valueAxisExtents), seriesDomains[id]!, (valueAxisConfig && logFloors[valueAxisConfig.id]) ?? null);
     deltaPercentage = Math.max(deltaPercentage, deltaObject.deltaPercentage);
     deltas[id] = deltaObject;
   }
@@ -959,10 +960,11 @@ function createFilteredValueDeltaData(mochartConfig: EnhancedMochartConfig, star
 
   const seriesConfigs = mochartConfig.series;
   for (const seriesConfig of seriesConfigs) {
-    const { id, axis } = seriesConfig;
+    const { id, valueAxisConfig } = seriesConfig;
     deltaObject = createFilteredValueDeltaDataObject(
       startFilteredValueObjects[id], endFilteredValueObjects[id],
-      startValueObjects[id], endValueObjects[id], valueDeltaData.deltas[id] as ValueDeltaObject, valueAxisExtents[axis!]!, seriesDomains[id]!, logFloors[axis!] ?? null);
+      startValueObjects[id], endValueObjects[id], valueDeltaData.deltas[id] as ValueDeltaObject,
+      getSeriesValueExtent(seriesConfig, valueAxisExtents), seriesDomains[id]!, (valueAxisConfig && logFloors[valueAxisConfig.id]) ?? null);
     deltaPercentage = Math.max(deltaPercentage, deltaObject.deltaPercentage);
     if (deltaObject.deltaCopied === false) {
       deltaCopied = false;
