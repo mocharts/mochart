@@ -3,7 +3,7 @@ import { getCategorySpacingInfo } from '../data/AxisData.js';
 import { getDomainFraction } from '../data/DomainFraction.js';
 import { getWithMutations } from '../utils/WithMutations.js';
 import { arrayToMap, idAccessor, isMissingValue, MISSING_VALUE } from '../utils/utils.js';
-import { NONE, SCALE_LOG } from '../config/core/constants.js';
+import { NONE, RENDERER_SPAN, SCALE_LOG } from '../config/core/constants.js';
 import type { Scale } from '../config/core/constants.js';
 import type { FocusData, FocusPercentage, CategoryDeltaData } from '../types/animation.js';
 import type { EnhancedMochartConfig, EnhancedSeriesConfig } from '../types/enhanced.js';
@@ -225,7 +225,10 @@ export function getSeriesConfigsOrderedByFocus(mochartConfig: EnhancedMochartCon
   if (isFocused(focusedSeriesId) && mochartConfig.seriesById[focusedSeriesId] !== undefined) {
     focusedSeriesConfigs.push(mochartConfig.seriesById[focusedSeriesId]);
   }
-  return defocusedSeriesConfigs.concat(focusedSeriesConfigs);
+  const ordered = defocusedSeriesConfigs.concat(focusedSeriesConfigs);
+  // span series are drawn behind all others, focused or not, so focus orders them only among themselves
+  const isSpan = (seriesConfig: EnhancedSeriesConfig) => seriesConfig.renderer === RENDERER_SPAN;
+  return ordered.filter(isSpan).concat(ordered.filter(seriesConfig => !isSpan(seriesConfig)));
 }
 
 function getCategoryFocusDomainPercentages(mochartConfig: EnhancedMochartConfig, categoryData: CategoryData, focusedCategoryIndex: number): number[] {

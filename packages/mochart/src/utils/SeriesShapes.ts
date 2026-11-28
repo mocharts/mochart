@@ -322,3 +322,73 @@ export function getColumnGenerator(seriesConfig: EnhancedSeriesConfig, seriesPos
   }
   return columnGenerator;
 }
+
+/** A stretch of a span series along the category axis, drawn at one opacity: start and end are category axis positions. */
+export interface SpanRun {
+  start: number;
+  end: number;
+  /** The animated value, 0 (off) to 1 (on), which scales the band's opacities. */
+  value: number;
+}
+
+/** The opacity scale of a span value: 0 draws nothing, and an easing that overshoots stays within 0 to 1. */
+export function getSpanOpacityFraction(value: number): number {
+  return Number.isNaN(value) ? 0 : Math.min(1, Math.max(0, value));
+}
+
+/**
+ * The runs of neighboring categories a span series draws, one per stretch with the same value. On an ordinal axis a
+ * category covers its whole slot, to the midpoints with its neighbors; on a linear or log axis it runs to the next
+ * category, so the last one has no width. With connect, a missing category takes the value of the category before it.
+ */
+export function getSpanRuns(values: readonly number[], positions: readonly number[], ordinal: boolean, connect: boolean, singleSlotExtent: number): SpanRun[] {
+  const runs: SpanRun[] = [];
+  const count = Math.min(values.length, positions.length);
+  let carried = NaN;
+  let run: SpanRun | null = null;
+  for (let i = 0; i < count; i++) {
+    let value = values[i]!;
+    if (Number.isNaN(value)) {
+      value = connect ? carried : NaN;
+    }
+    else {
+      carried = value;
+    }
+    const position = positions[i]!;
+    const extent = getSpanCategoryExtent(positions, i, ordinal, singleSlotExtent);
+    if (Number.isNaN(position) || extent === null || getSpanOpacityFraction(value) === 0) {
+      run = null;
+      continue;
+    }
+    if (run !== null && run.value === value && run.end === extent[0]) {
+      run.end = extent[1];
+    }
+    else {
+      run = { start: extent[0], end: extent[1], value };
+      runs.push(run);
+    }
+  }
+  return runs;
+}
+
+function getSpanCategoryExtent(positions: readonly number[], i: number, ordinal: boolean, singleSlotExtent: number): [number, number] | null {
+  const position = positions[i]!;
+  const previous = i > 0 ? positions[i - 1]! : NaN;
+  const next = i < positions.length - 1 ? positions[i + 1]! : NaN;
+  if (!ordinal) {
+    return Number.isNaN(next) || next === position ? null : [position, next];
+  }
+  // the slot edges are the midpoints with the neighbors; an end slot mirrors its one neighbor's
+  const before = !Number.isNaN(previous) ? (previous + position) / 2 : !Number.isNaN(next) ? position - (next - position) / 2 : position - singleSlotExtent / 2;
+  const after = !Number.isNaN(next) ? (position + next) / 2 : !Number.isNaN(previous) ? position + (position - previous) / 2 : position + singleSlotExtent / 2;
+  return [before, after];
+}
+
+/** The path of a span run across its lane: laneStart and laneEnd run along the value direction. */
+export function getSpanRunPath(run: SpanRun, laneStart: number, laneEnd: number, inverted: boolean): string {
+  const start = Math.min(run.start, run.end);
+  const end = Math.max(run.start, run.end);
+  return inverted
+    ? 'M' + laneStart + ',' + start + 'H' + laneEnd + 'V' + end + 'H' + laneStart + 'Z'
+    : 'M' + start + ',' + laneStart + 'H' + end + 'V' + laneEnd + 'H' + start + 'Z';
+}

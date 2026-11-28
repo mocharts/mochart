@@ -1,14 +1,14 @@
 import { Renderer, svgEl, ElList } from '../render/index.js';
 
 import { getSeriesPositionData } from '../utils/SeriesPositions.js';
-import { getLineGenerator, getRangeLineGenerator, getAreaGenerator, getColumnGenerator } from '../utils/SeriesShapes.js';
+import { getLineGenerator, getRangeLineGenerator, getAreaGenerator, getColumnGenerator, getSpanRuns, getSpanRunPath, getSpanOpacityFraction } from '../utils/SeriesShapes.js';
 import { getSeriesColorGenerator, usesCategoryIndexColor } from '../utils/SeriesColors.js';
 import { getSeriesFocusPercentage } from '../utils/SeriesFocus.js';
 import { getSeriesTitle } from '../utils/SeriesTitle.js';
 import { seriesIsInteractive } from '../utils/RovingFocus.js';
 import { mochartCssClasses } from '../utils/ChartDom.js';
 import { areArraysAndEqual, translateObject, isHoverPointer } from '../utils/utils.js';
-import { NONE, RENDERER_AREA, RENDERER_LINE, RENDERER_BAR } from '../config/core/constants.js';
+import { NONE, RENDERER_AREA, RENDERER_LINE, RENDERER_BAR, RENDERER_SPAN, SCALE_ORDINAL, MISSING_VALUE_MODE_CONNECT } from '../config/core/constants.js';
 import { getSeriesFillColor, getSeriesStrokeColor } from '../utils/SeriesColors.js';
 import { getGradientReference, getPatternReference } from '../utils/svgUtils.js';
 import { getFocusStyle, getCategoryFocusPercentage } from '../utils/FocusValue.js';
@@ -82,6 +82,16 @@ const barAdapter: ElListAdapter<CategoryShape, BarHandle> = {
   }
 };
 
+interface SpanShape { key: string; attrs: Record<string, unknown> }
+
+const spanAdapter: ElListAdapter<SpanShape, BarHandle> = {
+  key: (span: SpanShape) => span.key,
+  create: () => ({ root: svgEl('path') }),
+  update: (handle: BarHandle, span: SpanShape) => {
+    handle.root.set(span.attrs);
+  }
+};
+
 export default class Series extends Renderer<SeriesProps, SeriesState> {
   root = svgEl('g');
   shape = this.elSlot(this.root);
@@ -91,6 +101,8 @@ export default class Series extends Renderer<SeriesProps, SeriesState> {
   labels = this.slot(this.root);
   barsGroup = svgEl('g');
   bars = new ElList<CategoryShape, BarHandle>(this.barsGroup.node, null);
+  spansGroup = svgEl('g');
+  spans = new ElList<SpanShape, BarHandle>(this.spansGroup.node, null);
   barShapes = new CategoryShapeCache('seriesBar', () => this.state);
   // leave mirrors the enter that actually fired: an ignored touch enter must not clear focus set elsewhere
   hoverActive = false;
@@ -223,13 +235,41 @@ export default class Series extends Renderer<SeriesProps, SeriesState> {
     return this.root.node;
   }
 
+  /** One path per run of neighboring categories with the same value, across the series' lane, at opacities scaled by the value. */
+  syncSpans(fill: unknown, stroke: unknown, strokeWidth: unknown, strokeDasharray: unknown, strokeOpacity: number, fillOpacity: number) {
+    const { categoryAxisConfig, seriesConfig, categoryValueData, filteredValues, seriesLayoutInfo } = this.props;
+    const { inverted, valueExtent } = seriesLayoutInfo;
+    const { seriesGroupConfig } = seriesConfig;
+    const { onSeriesEnter, onSeriesLeave, onSeriesClick } = this.state;
+    // the series in a group split the plot into lanes, the first series' lane at the top (at the left when inverted)
+    const laneCount = seriesGroupConfig?.subSlotCount ?? 1;
+    const laneIndex = seriesGroupConfig?.subSlotIndicesById?.[seriesConfig.id] ?? 0;
+    const laneExtent = valueExtent / Math.max(1, laneCount);
+    const laneStart = laneIndex * laneExtent;
+    const { spacingInfo, positions } = categoryValueData;
+    const singleSlotExtent = spacingInfo.categoryValueExtent / Math.max(0.01, 1 - categoryAxisConfig.categoryPaddingFraction.outer);
+    const runs = getSpanRuns(filteredValues.plain!, positions, categoryAxisConfig.scale === SCALE_ORDINAL,
+      seriesConfig.missingValueMode === MISSING_VALUE_MODE_CONNECT, singleSlotExtent);
+    const shapes: SpanShape[] = runs.map((run, i) => {
+      const fraction = getSpanOpacityFraction(run.value);
+      return { key: String(i), attrs: { d: getSpanRunPath(run, laneStart, laneStart + laneExtent, inverted),
+        className: mochartCssClasses['seriesSpan'], fill, fillOpacity: fillOpacity * fraction,
+        stroke, strokeWidth, strokeDasharray, strokeOpacity: strokeOpacity * fraction,
+        onPointerEnter: onSeriesEnter, onPointerLeave: onSeriesLeave, onClick: onSeriesClick } };
+    });
+    this.shape.set('spans', () => this.spansGroup);
+    this.spans.sync(shapes, spanAdapter);
+  }
+
   sync() {
     const { colorPaletteConfig, seriesConfig, seriesIndex, stackData, seriesLayoutInfo, focusData, valueAxisScale, rawValueAxisDomain, filteredValues, rawDomains, gradientIdMap, patternIdMap } = this.props;
     const { seriesPositionData, onSeriesEnter, onSeriesLeave, onSeriesClick, onCategoryEnter, onCategoryLeave, onCategoryClick } = this.state;
 
     const seriesId = seriesConfig.id;
 
-    if (filteredValues.plain !== null && seriesPositionData !== null && focusData !== null) {
+    const span = seriesConfig.renderer === RENDERER_SPAN;
+    // a span series draws from its values and the category positions, with no value axis positions
+    if (filteredValues.plain !== null && (seriesPositionData !== null || span) && focusData !== null) {
       const { inverted } = seriesLayoutInfo;
       const { categoryFocusPercentages, valueAxisFocusPercentages, seriesFocusPercentages } = focusData;
       const seriesFocusPercentage = getSeriesFocusPercentage(seriesConfig, valueAxisFocusPercentages, seriesFocusPercentages);
@@ -242,7 +282,11 @@ export default class Series extends Renderer<SeriesProps, SeriesState> {
       }
       const { strokeWidth: seriesStrokeWidth, strokeDashArray: seriesStrokeDashArray, strokeOpacity: seriesStrokeOpacity, fillOpacity: seriesFillOpacity } = getFocusStyle(seriesFocusPercentage, seriesConfig.shapeStyle);
 
-      if (seriesConfig.renderer === RENDERER_LINE) {
+      if (span || seriesPositionData === null) {
+        this.syncSpans(seriesFillColor, seriesStrokeColor, seriesStrokeWidth, seriesStrokeDashArray, seriesStrokeOpacity, seriesFillOpacity);
+        this.rangeShape.set(null);
+      }
+      else if (seriesConfig.renderer === RENDERER_LINE) {
         const lineGenerator = getLineGenerator(seriesConfig, seriesPositionData, inverted);
         this.shape.set('line', () => svgEl('path'))!.set({
           d: lineGenerator(), className: mochartCssClasses['seriesLine'], strokeWidth: seriesStrokeWidth,
@@ -368,6 +412,13 @@ export default class Series extends Renderer<SeriesProps, SeriesState> {
         onKeyDown: interactive ? this.onKeyDown : null,
         cursor: seriesConfig.showPointer ? 'pointer' : null, // inherited: covers bars, markers, labels and paths
         transform: translateObject(seriesLayoutInfo) });
+      if (seriesPositionData === null || valueAxisScale === null) {
+        // a span series draws no error bars, markers or labels
+        this.errorBars.set(null);
+        this.markers.set(null);
+        this.labels.set(null);
+        return;
+      }
       this.errorBars.set(SeriesErrorBars, { colorPaletteConfig, seriesConfig, seriesIndex,
         seriesPositionData, valueAxisScale, clipOverflow: this.props.clipOverflow, filteredValues, inverted, focusData });
       this.markers.set(SeriesMarkers, { colorPaletteConfig, seriesConfig, seriesPositionData,

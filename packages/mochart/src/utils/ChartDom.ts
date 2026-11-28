@@ -59,6 +59,7 @@ export const mochartCssClasses = {
         series: 'mochart-series mochart-series-id-',
           seriesLine: 'mochart-series-line',
           seriesArea: 'mochart-series-area',
+          seriesSpan: 'mochart-series-span',
           seriesBar: 'mochart-series-bar mochart-series-bar-',
           seriesErrorBars: 'mochart-series-error-bars',
             seriesErrorBar: 'mochart-series-error-bar mochart-series-error-bar-',
