@@ -460,6 +460,18 @@ describe('getDataErrors', () => {
     ]);
   });
 
+  it('flags out-of-order category values on a linear scale with a span series, whose bands run to the next category', () => {
+    const config = makeConfig({
+      categoryAxis: { property: 'x', type: 'number', scale: 'linear' },
+      series: [{ property: 'y', renderer: 'span' }]
+    });
+    const provider = new ArrayOfObjectsDataProvider(
+      [{ x: 1, y: 1 }, { x: 3, y: 0 }, { x: 2, y: 1 }]);
+    expect(getDataErrors(config, provider)).toEqual([
+      'category values must be in order on a linear category scale, out-of-order values: 2'
+    ]);
+  });
+
   it('allows descending category values on a linear scale', () => {
     const config = makeConfig({
       categoryAxis: { property: 'x', type: 'number', scale: 'linear' },

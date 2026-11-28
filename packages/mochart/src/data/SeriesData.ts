@@ -1,7 +1,7 @@
 import { nullDomain, getDomainForValues, mergeDomain } from './DomainData.js';
 import { getAxisDomain, getRenderAxisDomain } from './AxisDomainData.js';
 import { readNumericValues } from './PropertyData.js';
-import { AUTO, NONE, RENDERER_AREA, RENDERER_BAR, SCALE_LOG } from '../config/core/constants.js';
+import { AUTO, NONE, RENDERER_AREA, RENDERER_BAR, RENDERER_SPAN, SCALE_LOG } from '../config/core/constants.js';
 
 import { keyErrorHigh, keyErrorLow, keyPlain, keyPrior, keyRange, keyStack, valueKeys, positionKeys, positionOrComputedKeys, extraKeys, extraCopyKeys } from './constants.js';
 
@@ -147,8 +147,14 @@ function getSeriesValuesForProperty(seriesProperty: string, keyCategoryValues: r
 
 function setPlainSeriesValues(seriesConfigs: EnhancedSeriesConfig[], keyCategoryValues: readonly CategoryValue[], dataProvider: DataProvider, valueObjects: SeriesValueObjects): void {
   for (const seriesConfig of seriesConfigs) {
-    valueObjects[seriesConfig.id].plain = getSeriesValuesForProperty(seriesConfig.property!, keyCategoryValues, dataProvider);
+    const values = getSeriesValuesForProperty(seriesConfig.property!, keyCategoryValues, dataProvider);
+    valueObjects[seriesConfig.id].plain = seriesConfig.renderer === RENDERER_SPAN ? getSpanValues(values) : values;
   }
+}
+
+// a span value is on unless it is 0, so on reads as 1 and the animation fades a band from 0 to 1
+function getSpanValues(values: NumericValues): NumericValues {
+  return values.map(value => isMissingValue(value) ? value : (value === 0 ? 0 : 1));
 }
 
 function setRangeSeriesValues(seriesConfigs: EnhancedSeriesConfig[], keyCategoryValues: readonly CategoryValue[], dataProvider: DataProvider, valueObjects: SeriesValueObjects): void {

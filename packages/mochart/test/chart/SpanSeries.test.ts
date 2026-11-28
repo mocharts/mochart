@@ -89,6 +89,13 @@ describe('span series config', () => {
 });
 
 describe('span series data', () => {
+  it('reads every value that is not 0 as 1, and keeps missing values missing', () => {
+    const config = makeConfig({ categoryAxis: { property: 't', type: 'number', scale: 'linear' }, series: [{ property: 'on', renderer: 'span' }] });
+    const values = [5, 0, -2, null, undefined, NaN, 0.25, -0];
+    const { seriesData } = getChartData(config, new ArrayOfObjectsDataProvider(values.map((on, t) => ({ t, on }))), {});
+    expect(seriesData.raw.values['S0']!.plain).toEqual([1, 0, 1, NaN, NaN, NaN, 1, 0]);
+  });
+
   const config = makeConfig({ categoryAxis: { property: 't', type: 'number', scale: 'linear' }, series: lineAndSpan() });
   const data = [{ t: 0, v: 20, on: 1 }, { t: 1, v: 30, on: 0 }, { t: 2, v: 25, on: 1 }];
 

@@ -1,7 +1,7 @@
 import validators from '@mochart/movalid';
 import { isDataProviderValid, getMissingDataProviderMembers } from './ChartData.js';
 import { getCategoryValueKey } from './CategoryValue.js';
-import { NONE, TYPE_DATE, TYPE_NUMBER, SCALE_LINEAR, SCALE_LOG, RENDERER_LINE, RENDERER_AREA, CHART_TYPE_PIE } from '../config/core/constants.js';
+import { NONE, TYPE_DATE, TYPE_NUMBER, SCALE_LINEAR, SCALE_LOG, RENDERER_LINE, RENDERER_AREA, RENDERER_SPAN, CHART_TYPE_PIE } from '../config/core/constants.js';
 import type { CategoryAxisConfig, MochartConfig } from '../types/config.js';
 import type { DataProvider, CategoryValue, DataValue } from '../types/data.js';
 
@@ -136,11 +136,11 @@ export function getDataErrors(mochartConfig: MochartConfig, dataProvider: DataPr
           : 'category values must be unique, duplicates: ' + duplicates.join(', '));
       }
     }
-    // Only line/area paths zigzag on out-of-order data, so bar/none charts are not flagged.
+    // Only line/area paths zigzag on out-of-order data, and a span band runs to the next category, so bar/none charts are not flagged.
     // Nor are keyProperty configs: keyed category values may legitimately fold back (DST repeated hour).
     if (dataErrors.length === 0 && (categoryAxisConfig.scale === SCALE_LINEAR || categoryAxisConfig.scale === SCALE_LOG)
       && categoryAxisConfig.keyProperty === NONE
-      && seriesConfigs.some(({ renderer }) => renderer === RENDERER_LINE || renderer === RENDERER_AREA)) {
+      && seriesConfigs.some(({ renderer }) => renderer === RENDERER_LINE || renderer === RENDERER_AREA || renderer === RENDERER_SPAN)) {
       const outOfOrder = getOutOfOrderValues(categoryAxisConfig.type === TYPE_DATE, categoryValues);
       if (outOfOrder.length > 0) {
         dataErrors.push('category values must be in order on a ' + categoryAxisConfig.scale + ' category scale, out-of-order values: ' + outOfOrder.join(', '));
