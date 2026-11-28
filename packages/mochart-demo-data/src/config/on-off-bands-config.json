@@ -1,0 +1,71 @@
+{
+  "version": "1.0.0",
+  "title": {
+    "text": "Bedroom Overnight"
+  },
+  "categoryAxis": {
+    "property": "time",
+    "type": "date",
+    "scale": "linear",
+    "categoryCountPadding": 0,
+    "tickLabel": {
+      "format": "%H:%M"
+    },
+    "valueFormat": "%H:%M"
+  },
+  "valueAxes": [
+    {
+      "min": 0,
+      "title": {
+        "text": "Voltage (V)"
+      }
+    }
+  ],
+  "seriesGroups": [
+    {
+      "id": "lanes"
+    }
+  ],
+  "series": [
+    {
+      "property": "voltage",
+      "title": "Voltage",
+      "marker": {
+        "shape": null
+      }
+    },
+    {
+      "property": "trigger",
+      "title": "Trigger level",
+      "curve": {
+        "type": "stepAfter"
+      },
+      "marker": {
+        "shape": null
+      }
+    },
+    {
+      "property": "occupancy",
+      "title": "Occupancy",
+      "renderer": "span",
+      "group": "lanes",
+      "valueText": {
+        "1": "on",
+        "0": "off"
+      }
+    },
+    {
+      "property": "sound",
+      "title": "Sound activity",
+      "renderer": "span",
+      "group": "lanes",
+      "valueText": {
+        "1": "on",
+        "0": "off"
+      }
+    }
+  ],
+  "tooltip": {
+    "missingValueText": "unavailable"
+  }
+}

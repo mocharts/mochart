@@ -367,16 +367,24 @@ function generateChartSeriesValues(
   const stepNextMissingGenerator = rng(randomId + 0.5);
   seriesConfigs.forEach(seriesConfig => {
     const { id } = seriesConfig;
-    const axisConfig = valueAxes.find((candidate) => candidate.id === seriesConfig.axis)!;
     const seriesConfigRecord = seriesConfig as unknown as Record<string, unknown>;
+    // a span series has no value axis, and its values are on (1) or off (0)
+    const span = seriesConfig.renderer === 'span';
+    const axisConfig = span ? undefined : valueAxes.find((candidate) => candidate.id === seriesConfig.axis)!;
     let keyMin, keyMax, keyRange;
     for (const key of allPropertyKeys) {
       const propertyValue = seriesConfigRecord[key];
       if (propertyValue !== NONE) {
-        keyMin = axisPropertyMap[key] && axisConfig.min !== AUTO && limitToAxisConfig ? (axisConfig.min as number) : min;
-        keyMax = axisPropertyMap[key] && axisConfig.max !== AUTO && limitToAxisConfig ? (axisConfig.max as number) : max;
+        if (span && key === 'property') {
+          seriesValues[propertyValue as string] = generateSeriesValues(id, categoryData, reuse, 0, 1, probability,
+            true, randomGenerator, missingGenerator, globalGenerator, globalMissingGenerator,
+            stepPrevGenerator, stepPrevMissingGenerator, stepNextGenerator, stepNextMissingGenerator, false);
+          continue;
+        }
+        keyMin = axisPropertyMap[key] && axisConfig !== undefined && axisConfig.min !== AUTO && limitToAxisConfig ? (axisConfig.min as number) : min;
+        keyMax = axisPropertyMap[key] && axisConfig !== undefined && axisConfig.max !== AUTO && limitToAxisConfig ? (axisConfig.max as number) : max;
         // values the axis places are drawn evenly across its powers of 10 when it is a log axis
-        const log = axisPropertyMap[key] === true && axisConfig.scale === SCALE_LOG;
+        const log = axisPropertyMap[key] === true && axisConfig?.scale === SCALE_LOG;
         if (log) {
           [keyMin, keyMax] = getLogRange(keyMin, keyMax);
         }

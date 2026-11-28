@@ -168,6 +168,7 @@ function guideSidebar() {
         { text: 'Horizontal charts', link: '/recipes/horizontal-bars' },
         { text: 'Positive and negative values', link: '/recipes/positive-negative' },
         { text: 'Thresholds and ranges', link: '/recipes/thresholds-ranges' },
+        { text: 'On/off bands', link: '/recipes/on-off-bands' },
         { text: 'Gradients', link: '/recipes/gradients' },
         { text: 'Patterns', link: '/recipes/patterns' },
         { text: 'Color by value', link: '/recipes/color-by-value' },

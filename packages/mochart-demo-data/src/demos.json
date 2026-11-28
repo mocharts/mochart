@@ -346,6 +346,15 @@
       "random": "threshold-step-random.json"
     },
     {
+      "id": "on-off-bands",
+      "title": "On/Off Bands",
+      "description": "A bed sensor's voltage and trigger level as lines, with occupancy and sound activity as on/off bands in two lanes behind them.",
+      "notes": "The occupancy and sound series set renderer \"span\": each draws a band wherever its value is not 0, across the plot height and behind the lines. Both name the \"lanes\" series group, so they split the plot height, occupancy on top. A band runs from an on category to the next one, and categoryCountPadding 0 puts the last category on the plot edge. valueText shows \"on\" and \"off\" in the tooltip, and the missing occupancy value at 02:40 shows tooltip.missingValueText, \"unavailable\", and leaves a gap. Filter a band from the legend, or change the data, and the bands fade in and out in place.",
+      "config": "on-off-bands-config.json",
+      "data": "on-off-bands-data.json",
+      "random": "on-off-bands-random.json"
+    },
+    {
       "id": "truncated-text",
       "title": "Truncated Text",
       "description": "Over-long title, axis, legend and tick label text fitted by the truncation settings.",

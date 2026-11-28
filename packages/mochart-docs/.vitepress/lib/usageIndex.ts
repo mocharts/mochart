@@ -22,6 +22,7 @@ import * as groupedSeries from '../../examples/groupedSeries.ts';
 import * as horizontal from '../../examples/horizontal.ts';
 import * as thresholdLine from '../../examples/thresholdLine.ts';
 import * as thresholdRange from '../../examples/thresholdRange.ts';
+import * as onOffBands from '../../examples/onOffBands.ts';
 import * as gradients from '../../examples/gradients.ts';
 import * as patterns from '../../examples/patterns.ts';
 import * as markersLabels from '../../examples/markersLabels.ts';
@@ -99,6 +100,7 @@ const docsExamples: { config: object; page: UsageLink }[] = [
   { config: horizontal.config, page: { text: 'Horizontal charts', link: '/recipes/horizontal-bars' } },
   { config: thresholdLine.config, page: { text: 'Thresholds and ranges', link: '/recipes/thresholds-ranges' } },
   { config: thresholdRange.config, page: { text: 'Thresholds and ranges', link: '/recipes/thresholds-ranges#threshold-ranges' } },
+  { config: onOffBands.config, page: { text: 'On/off bands', link: '/recipes/on-off-bands' } },
   { config: gradients.config, page: { text: 'Gradients', link: '/recipes/gradients' } },
   { config: patterns.config, page: { text: 'Patterns', link: '/recipes/patterns' } },
   { config: markersLabels.config, page: { text: 'Markers and labels', link: '/recipes/markers-labels' } },

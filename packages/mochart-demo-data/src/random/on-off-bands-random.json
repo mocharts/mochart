@@ -1,0 +1,45 @@
+{
+  "category": {
+    "count": 36,
+    "order": {
+      "sort": true
+    },
+    "missing": {
+      "probability": 0.0
+    },
+    "reuse": {
+      "globalFraction": 0.5,
+      "stepFraction": 0.5
+    },
+    "number": {
+      "min": -100,
+      "max": 100,
+      "interval": 1
+    },
+    "string": {
+      "minLength": 1,
+      "maxLength": 20
+    },
+    "date": {
+      "min": "2026-11-27T21:00:00Z",
+      "max": "2026-11-28T09:00:00Z",
+      "interval": 20,
+      "intervalUnit": "minute"
+    }
+  },
+  "series": {
+    "number": {
+      "min": 0,
+      "max": 3,
+      "round": false,
+      "limitToAxisConfig": false
+    },
+    "missing": {
+      "probability": 0.03
+    },
+    "reuse": {
+      "global": false,
+      "step": true
+    }
+  }
+}

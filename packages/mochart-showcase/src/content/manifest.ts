@@ -379,6 +379,7 @@ export function getSections(): ShowcaseSection[] {
         reuse('grouped'),
         reuse('stacked-grouped'),
         reuse('range'),
+        reuse('on-off-bands'),
         reuse('curved'),
         reuse('scatter'),
         reuse('bubble'),
