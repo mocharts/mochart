@@ -148,6 +148,7 @@ const nonColorRendererSuffix = 'when chart type is not xy or renderer is not bar
 const colorRendererSuffix = 'when chart type is xy and renderer is bar';
 const pieChartSuffix = 'when chart type is pie';
 const spanRule = { condition: ({ renderer }: SeriesConfig) => renderer === RENDERER_SPAN, suffix: 'when renderer is ' + RENDERER_SPAN };
+const nonSpanRule = { condition: ({ renderer }: SeriesConfig) => renderer !== RENDERER_SPAN, suffix: 'when renderer is not ' + RENDERER_SPAN };
 
 export function getConditionalDefaults(configWithRegularDefaults: SeriesConfig, index: number, soleValueAxisId: string | null, soleSeriesStackId: string | null, soleSeriesGroupId: string | null, soleGradientConfigId: string | null, solePatternConfigId: string | null, pieMode = false) {
   return {
@@ -159,15 +160,15 @@ export function getConditionalDefaults(configWithRegularDefaults: SeriesConfig, 
     ], configWithRegularDefaults, index),
     axis: conditionalDefault([
       { ...spanRule, default: undefined },
-      { ...defaultRule, default: soleValueAxisId === null ? undefined : soleValueAxisId, defaultText: 'sole axis id' }
+      { ...nonSpanRule, default: soleValueAxisId === null ? undefined : soleValueAxisId, defaultText: 'sole axis id' }
     ], configWithRegularDefaults, index),
     stack: conditionalDefault([
       { ...spanRule, default: NONE },
-      { ...defaultRule, default: soleSeriesStackId, defaultText: 'sole stack id' }
+      { ...nonSpanRule, default: soleSeriesStackId, defaultText: 'sole stack id' }
     ], configWithRegularDefaults, index),
     group: conditionalDefault([
       { ...spanRule, default: NONE },
-      { ...defaultRule, default: soleSeriesGroupId, defaultText: 'sole group id' }
+      { ...nonSpanRule, default: soleSeriesGroupId, defaultText: 'sole group id' }
     ], configWithRegularDefaults, index),
     gradient: conditionalDefault([
       { condition: config => supportsAutomaticFill(config, pieMode), suffix: automaticFillSuffix, default: soleGradientConfigId, defaultText: 'sole gradient id' },

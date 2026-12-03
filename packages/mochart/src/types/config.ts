@@ -4334,6 +4334,7 @@ export interface SeriesConfig {
    *
    * Default:
    * - `none`: when renderer is span
+   * - `sole axis id`: when renderer is not span
    */
   axis?: string;
   /**
@@ -4350,6 +4351,7 @@ export interface SeriesConfig {
    *
    * Default:
    * - `null`: when renderer is span
+   * - `sole stack id`: when renderer is not span
    */
   stack: string | null;
   /**
@@ -4369,6 +4371,7 @@ export interface SeriesConfig {
    *
    * Default:
    * - `null`: when renderer is span
+   * - `sole group id`: when renderer is not span
    */
   group: string | null;
   /**
