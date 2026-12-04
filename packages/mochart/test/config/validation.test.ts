@@ -211,7 +211,7 @@ describe('valueText validation', () => {
   const valueTextSeries = (valueText: unknown) => ({
     version: V, categoryAxis: { property: 'p' }, series: [{ property: 'a', valueText }]
   });
-  const message = 'series[0] - valueText - should be an object whose keys are numbers written as JavaScript writes them (1, 0.5, -2) and whose values are strings';
+  const message = 'series[0] - valueText - should be an object whose keys are numbers written as JavaScript writes them (1, 0.5 or -2, not 1.0 or 01) and whose values are strings';
 
   it('accepts null and a map from numbers to strings, and does not warn about its keys', () => {
     expect(errorsFor(valueTextSeries(null))).toEqual([]);

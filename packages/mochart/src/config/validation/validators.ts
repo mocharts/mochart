@@ -125,7 +125,7 @@ const opacity = () => validators.numberMinMax(0, 1);
 const isNumberKey = (key: string): boolean => Number.isFinite(Number(key)) && String(Number(key)) === key;
 const valueTextMap: CustomValidator = value => typeof value === 'object' && value !== null && !Array.isArray(value) &&
   Object.keys(value).every(key => isNumberKey(key) && typeof (value as Record<string, unknown>)[key] === 'string');
-valueTextMap.message = 'should be an object whose keys are numbers written as JavaScript writes them (1, 0.5, -2) and whose values are strings';
+valueTextMap.message = 'should be an object whose keys are numbers written as JavaScript writes them (1, 0.5 or -2, not 1.0 or 01) and whose values are strings';
 const valueText = () => validators.custom(valueTextMap).withCustomName('valueText');
 const svgColor = () => svgColorValidator;
 const cssColor = () => cssColorValidator;
