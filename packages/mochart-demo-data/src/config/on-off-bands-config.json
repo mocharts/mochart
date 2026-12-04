@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "title": {
-    "text": "Bedroom Overnight"
+    "text": "Sensor Overnight"
   },
   "categoryAxis": {
     "property": "time",
@@ -17,7 +17,7 @@
     {
       "min": 0,
       "title": {
-        "text": "Voltage (V)"
+        "text": "Signal"
       }
     }
   ],
@@ -28,8 +28,8 @@
   ],
   "series": [
     {
-      "property": "voltage",
-      "title": "Voltage",
+      "property": "signal",
+      "title": "Signal",
       "marker": {
         "shape": null
       }

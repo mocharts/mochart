@@ -1,259 +1,259 @@
 [
   {
     "time": "2026-11-27T21:00:00Z",
-    "voltage": 0.45,
+    "signal": 0.45,
     "trigger": 1.5,
     "occupancy": 0,
     "sound": 0
   },
   {
     "time": "2026-11-27T21:20:00Z",
-    "voltage": 0.58,
+    "signal": 0.58,
     "trigger": 1.5,
     "occupancy": 0,
     "sound": 0
   },
   {
     "time": "2026-11-27T21:40:00Z",
-    "voltage": 0.35,
+    "signal": 0.35,
     "trigger": 1.5,
     "occupancy": 0,
     "sound": 0
   },
   {
     "time": "2026-11-27T22:00:00Z",
-    "voltage": 0.22,
+    "signal": 0.22,
     "trigger": 1.5,
     "occupancy": 0,
     "sound": 0
   },
   {
     "time": "2026-11-27T22:20:00Z",
-    "voltage": 0.43,
+    "signal": 0.43,
     "trigger": 1.5,
     "occupancy": 0,
     "sound": 0
   },
   {
     "time": "2026-11-27T22:40:00Z",
-    "voltage": 2.51,
+    "signal": 2.51,
     "trigger": 1.5,
     "occupancy": 1,
     "sound": 0
   },
   {
     "time": "2026-11-27T23:00:00Z",
-    "voltage": 2.33,
+    "signal": 2.33,
     "trigger": 1.5,
     "occupancy": 1,
     "sound": 0
   },
   {
     "time": "2026-11-27T23:20:00Z",
-    "voltage": 2.36,
+    "signal": 2.36,
     "trigger": 1.5,
     "occupancy": 1,
     "sound": 0
   },
   {
     "time": "2026-11-27T23:40:00Z",
-    "voltage": 2.56,
+    "signal": 2.56,
     "trigger": 1.5,
     "occupancy": 1,
     "sound": 1
   },
   {
     "time": "2026-11-28T00:00:00Z",
-    "voltage": 2.45,
+    "signal": 2.45,
     "trigger": 1.5,
     "occupancy": 1,
     "sound": 1
   },
   {
     "time": "2026-11-28T00:20:00Z",
-    "voltage": 2.21,
+    "signal": 2.21,
     "trigger": 1.5,
     "occupancy": 1,
     "sound": 1
   },
   {
     "time": "2026-11-28T00:40:00Z",
-    "voltage": 2.33,
+    "signal": 2.33,
     "trigger": 1.5,
     "occupancy": 1,
     "sound": 0
   },
   {
     "time": "2026-11-28T01:00:00Z",
-    "voltage": 2.54,
+    "signal": 2.54,
     "trigger": 1.5,
     "occupancy": 1,
     "sound": 0
   },
   {
     "time": "2026-11-28T01:20:00Z",
-    "voltage": 2.42,
+    "signal": 2.42,
     "trigger": 1.5,
     "occupancy": 1,
     "sound": 0
   },
   {
     "time": "2026-11-28T01:40:00Z",
-    "voltage": 2.3,
+    "signal": 2.3,
     "trigger": 1.5,
     "occupancy": 1,
     "sound": 1
   },
   {
     "time": "2026-11-28T02:00:00Z",
-    "voltage": 2.48,
+    "signal": 2.48,
     "trigger": 1.8,
     "occupancy": 1,
     "sound": 1
   },
   {
     "time": "2026-11-28T02:20:00Z",
-    "voltage": 2.52,
+    "signal": 2.52,
     "trigger": 1.8,
     "occupancy": 1,
     "sound": 0
   },
   {
     "time": "2026-11-28T02:40:00Z",
-    "voltage": 2.27,
+    "signal": 2.27,
     "trigger": 1.8,
     "occupancy": null,
     "sound": 0
   },
   {
     "time": "2026-11-28T03:00:00Z",
-    "voltage": 0.25,
+    "signal": 0.25,
     "trigger": 1.8,
     "occupancy": 0,
     "sound": 0
   },
   {
     "time": "2026-11-28T03:20:00Z",
-    "voltage": 0.51,
+    "signal": 0.51,
     "trigger": 1.8,
     "occupancy": 0,
     "sound": 0
   },
   {
     "time": "2026-11-28T03:40:00Z",
-    "voltage": 2.51,
+    "signal": 2.51,
     "trigger": 1.8,
     "occupancy": 1,
     "sound": 0
   },
   {
     "time": "2026-11-28T04:00:00Z",
-    "voltage": 2.31,
+    "signal": 2.31,
     "trigger": 1.8,
     "occupancy": 1,
     "sound": 0
   },
   {
     "time": "2026-11-28T04:20:00Z",
-    "voltage": 2.38,
+    "signal": 2.38,
     "trigger": 1.8,
     "occupancy": 1,
     "sound": 0
   },
   {
     "time": "2026-11-28T04:40:00Z",
-    "voltage": 2.53,
+    "signal": 2.53,
     "trigger": 1.8,
     "occupancy": 1,
     "sound": 0
   },
   {
     "time": "2026-11-28T05:00:00Z",
-    "voltage": 2.36,
+    "signal": 2.36,
     "trigger": 1.8,
     "occupancy": 1,
     "sound": 1
   },
   {
     "time": "2026-11-28T05:20:00Z",
-    "voltage": 2.21,
+    "signal": 2.21,
     "trigger": 1.8,
     "occupancy": 1,
     "sound": 1
   },
   {
     "time": "2026-11-28T05:40:00Z",
-    "voltage": 2.42,
+    "signal": 2.42,
     "trigger": 1.8,
     "occupancy": 1,
     "sound": 0
   },
   {
     "time": "2026-11-28T06:00:00Z",
-    "voltage": 2.57,
+    "signal": 2.57,
     "trigger": 1.8,
     "occupancy": 1,
     "sound": 0
   },
   {
     "time": "2026-11-28T06:20:00Z",
-    "voltage": 2.38,
+    "signal": 2.38,
     "trigger": 1.8,
     "occupancy": 1,
     "sound": 0
   },
   {
     "time": "2026-11-28T06:40:00Z",
-    "voltage": 2.31,
+    "signal": 2.31,
     "trigger": 1.8,
     "occupancy": 1,
     "sound": 0
   },
   {
     "time": "2026-11-28T07:00:00Z",
-    "voltage": 2.49,
+    "signal": 2.49,
     "trigger": 1.8,
     "occupancy": 1,
     "sound": 0
   },
   {
     "time": "2026-11-28T07:20:00Z",
-    "voltage": 2.45,
+    "signal": 2.45,
     "trigger": 1.8,
     "occupancy": 1,
     "sound": 0
   },
   {
     "time": "2026-11-28T07:40:00Z",
-    "voltage": 0.23,
+    "signal": 0.23,
     "trigger": 1.8,
     "occupancy": 0,
     "sound": 0
   },
   {
     "time": "2026-11-28T08:00:00Z",
-    "voltage": 0.33,
+    "signal": 0.33,
     "trigger": 1.8,
     "occupancy": 0,
     "sound": 0
   },
   {
     "time": "2026-11-28T08:20:00Z",
-    "voltage": 0.58,
+    "signal": 0.58,
     "trigger": 1.8,
     "occupancy": 0,
     "sound": 0
   },
   {
     "time": "2026-11-28T08:40:00Z",
-    "voltage": 0.48,
+    "signal": 0.48,
     "trigger": 1.8,
     "occupancy": 0,
     "sound": 0
   },
   {
     "time": "2026-11-28T09:00:00Z",
-    "voltage": 0.28,
+    "signal": 0.28,
     "trigger": 1.8,
     "occupancy": 0,
     "sound": 0
