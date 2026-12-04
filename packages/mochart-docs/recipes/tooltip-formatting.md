@@ -2,8 +2,9 @@
 
 The category axis config determines how the category line is formatted, and a
 series' config how its own line is formatted. Each offers the same four
-properties: a d3-format string plus an optional label, prefix and suffix. Click
-the chart to compare them.
+properties: a format string plus an optional label, prefix and suffix. Click
+the chart to compare them. A series also has `valueText`, which the example
+does not use: it sets the text the tooltip shows in place of a series value.
 
 <script setup>
 import * as tooltipFormat from '../examples/tooltipFormat'
@@ -38,6 +39,13 @@ import * as tooltipFormat from '../examples/tooltipFormat'
   [`valuePrefix`](/reference/series#series.valuePrefix) and
   [`valueSuffix`](/reference/series#series.valueSuffix) wrap the formatted value
   (`$41.2k` above).
+- [`valueText`](/reference/series#series.valueText) sets the text the tooltip
+  shows in place of a series value, keyed by the value. The
+  [on/off bands recipe](/recipes/on-off-bands) sets
+  `valueText: { 1: 'on', 0: 'off' }` on its span series, so the tooltip shows
+  `on` for 1 and `off` for 0. The tooltip adds no `valuePrefix` or
+  `valueSuffix` to the text of an entry. A value with no entry is formatted by
+  `valueFormat`, with the `valuePrefix` and `valueSuffix` added.
 - The label before the value defaults to the series title (via
   [`useTitleForValueLabel`](/reference/series#series.useTitleForValueLabel));
   set [`valueLabel`](/reference/series#series.valueLabel) to override it, or

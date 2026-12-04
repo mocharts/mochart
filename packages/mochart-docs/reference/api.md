@@ -215,14 +215,15 @@ live-preview editor wants.
   store the raw config.
 - `getDataErrors` checks a dataset against an enhanced config: non-numeric
   series values, category values that don't match the configured type, duplicate
-  category values, a value count that differs from the category count, and
-  out-of-order category values on a linear category scale under line or area
-  series. A property the provider reports as absent (`getPropertyValues` returns
-  `undefined`) is an error too (a lone one for the category property, since
-  nothing else is checkable without it), unless the series sets
-  `allowAbsentDataProperties`, which reads an absent series property as
-  all-missing values. An invalid config or a `null` provider yields no errors.
-  `createDefaultChart` runs this for you; `createChart` does not.
+  category values, a value count that differs from the category count, and,
+  unless the category axis has a `keyProperty`, out-of-order category values on
+  a linear or log category scale under line, area or span series. A property
+  the provider reports as absent (`getPropertyValues` returns `undefined`) is an
+  error too (a lone one for the category property, since nothing else is
+  checkable without it), unless the series sets `allowAbsentDataProperties`,
+  which reads an absent series property as all-missing values. An invalid
+  config or a `null` provider yields no errors. `createDefaultChart` runs this
+  for you; `createChart` does not.
 - `hasConfigStructureChange` compares two enhanced configs (either may be
   `null` while a host is still loading) and reports whether applying the new
   one is a [structural change](/guide/config-model#structural-changes), which

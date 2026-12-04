@@ -5,6 +5,10 @@ drawn at a fixed value on an axis, a **threshold range** filled between two
 fixed values, and a **range series** that fills the band between two data
 properties.
 
+A series with [`renderer: 'span'`](/reference/series#series.renderer) shows an
+on/off state: it fills where its value is not 0. See the
+[on/off bands recipe](/recipes/on-off-bands).
+
 <script setup>
 import * as thresholdLine from '../examples/thresholdLine'
 import * as thresholdRange from '../examples/thresholdRange'

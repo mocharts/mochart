@@ -38,3 +38,6 @@ import * as groupedSeries from '../examples/groupedSeries'
   it within the slot (`0.5` centers). Both also apply inside a group sub-slot:
   the [OHLC recipe](/recipes/ohlc) uses them to put open and close ticks either
   side of one bar.
+- Span series ([`renderer: 'span'`](/reference/series#series.renderer)) in one
+  series group split the plot area into lanes, one per series, as in the
+  [on/off bands recipe](/recipes/on-off-bands).
