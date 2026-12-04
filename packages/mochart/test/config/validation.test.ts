@@ -404,6 +404,22 @@ describe('all-config values under later entries\' conditional rules', () => {
     expect(gradientErrors[0]).toMatch(/^seriesDefaults - gradient/);
   });
 
+  it('names the series that fail under a seriesDefaults value other series take', () => {
+    const spanAfterBar = { version: V, categoryAxis: { property: 'c' }, seriesStacks: [{ id: 'x' }], seriesDefaults: { stack: 'x' },
+      series: [{ property: 'p', renderer: 'bar' }, { property: 'q', renderer: 'span' }, { property: 'r', renderer: 'span' }] };
+    const message = 'should be equal to null when renderer is span: "x" (inherited by series[1], series[2])';
+    expect(errorsFor(spanAfterBar)).toEqual(['seriesDefaults - stack - ' + message]);
+    expect(detailedFor(spanAfterBar).diagnostics).toEqual([expect.objectContaining({ path: ['seriesDefaults', 'stack'], message })]);
+    expect(errorsFor({ ...spanAfterBar, series: [{ property: 'q', renderer: 'span' }, { property: 'p', renderer: 'bar' }] }))
+      .toEqual(['seriesDefaults - stack - should be equal to null when renderer is span: "x" (inherited by series[0])']);
+  });
+
+  it('names no series when every series that inherits the seriesDefaults value fails under it', () => {
+    expect(errorsFor({ version: V, categoryAxis: { property: 'c' }, seriesStacks: [{ id: 'x' }, { id: 'y' }], seriesDefaults: { stack: 'x' },
+      series: [{ property: 'q', renderer: 'span' }, { property: 'p', renderer: 'bar', stack: 'y' }] }))
+      .toEqual(['seriesDefaults - stack - should be equal to null when renderer is span: "x"']);
+  });
+
   it('does not report a value the first entry overrides', () => {
     expect(errorsFor({
       version: V, categoryAxis: { property: 'c' },

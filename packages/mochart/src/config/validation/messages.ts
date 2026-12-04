@@ -190,6 +190,20 @@ function withDefinedKeys(config: ConfigObject): ConfigObject {
   return objectWithKeys(config, definedKeys(config)) as ConfigObject;
 }
 
+/** The errors one entry reports for the all-config values it inherits, and the keys it checked. */
+export interface InheritedErrors {
+  keys: string[];
+  messages: string[];
+  details: LocatedValidationMessage[];
+}
+
+function addInheritedErrorMessages(prefix: string, all: unknown, validatorMap: ValidatorMap, errorMessages: string[], errorDetails: LocatedValidationMessage[]): InheritedErrors {
+  const messageStart = errorMessages.length;
+  const detailStart = errorDetails.length;
+  addErrorMessagesInternal(prefix, all, validatorMap, errorMessages, errorDetails);
+  return { keys: Object.keys(validatorMap), messages: errorMessages.slice(messageStart), details: errorDetails.slice(detailStart) };
+}
+
 export function getMessages(sectionKey: string, allKey: string | undefined, uniqueKeys: string[] | undefined, section: unknown, sectionDefaults: unknown, all: unknown, validatorMap: ValidatorMap, onlyAll: boolean, i: number | undefined = undefined, first: boolean = i === undefined || i === 0, allExcludedKeys: string[] | undefined = undefined) {
   const errorMessages: string[] = [];
   const warningMessages: string[] = [];
@@ -197,6 +211,7 @@ export function getMessages(sectionKey: string, allKey: string | undefined, uniq
   const warningDetails: LocatedValidationMessage[] = [];
   const validatorKeys = Object.keys(validatorMap);
   let providedKeyMap: ConfigObject = {};
+  let inherited: InheritedErrors | null = null;
 
   if (!onlyAll && objectValidator(sectionDefaults) && isConfigObject(sectionDefaults)) {
     providedKeyMap = {...providedKeyMap, ...withDefinedKeys(sectionDefaults)};
@@ -237,7 +252,7 @@ export function getMessages(sectionKey: string, allKey: string | undefined, uniq
         overriddenKeys.indexOf(allKey) === -1);
       const allValidators = objectWithKeys(validatorMap, allKeys);
 
-      addErrorMessagesInternal(allKey ?? sectionKey, all, allValidators, errorMessages, errorDetails);
+      inherited = addInheritedErrorMessages(allKey ?? sectionKey, all, allValidators, errorMessages, errorDetails);
       addWarningMessagesInternal(allKey ?? sectionKey, all, validatorMap, warningMessages, warningDetails);
     }
     else if (!onlyAll) {
@@ -247,7 +262,7 @@ export function getMessages(sectionKey: string, allKey: string | undefined, uniq
       const inheritedKeys = definedKeys(all).filter(key => overriddenKeys.indexOf(key) === -1 &&
         (!Array.isArray(uniqueKeys) || uniqueKeys.indexOf(key) === -1) &&
         (!Array.isArray(allExcludedKeys) || allExcludedKeys.indexOf(key) === -1));
-      addErrorMessagesInternal(allKey ?? sectionKey, all, objectWithKeys(validatorMap, inheritedKeys), errorMessages, errorDetails);
+      inherited = addInheritedErrorMessages(allKey ?? sectionKey, all, objectWithKeys(validatorMap, inheritedKeys), errorMessages, errorDetails);
     }
   }
   if (!onlyAll && objectValidator(section) && isConfigObject(section)) {
@@ -270,6 +285,7 @@ export function getMessages(sectionKey: string, allKey: string | undefined, uniq
     errorMessages,
     warningMessages,
     errorDetails,
-    warningDetails
+    warningDetails,
+    inherited
   };
 }

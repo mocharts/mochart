@@ -1,6 +1,6 @@
 import validators from './validators.js';
 import { getMessage, getPropertyMessage, getMessages, addWarningMessages, DEFAULT } from './messages.js';
-import type { LocatedValidationMessage } from './messages.js';
+import type { InheritedErrors, LocatedValidationMessage } from './messages.js';
 import { CHART_TYPE_PIE, NONE, CONFIG_VERSION, RENDERER_BAR, RENDERER_SPAN, SCALE_LOG } from '../core/constants.js';
 import { configWithAll, filterConfig, filterConfigs, getConfigKey, getRawIndices } from '../core/configUtils.js';
 import { getConfigWithDefaults, sectionKeyAllMap } from '../core/mochartConfig.js';
@@ -430,10 +430,33 @@ function validateConfigSections(config: ConfigRecord, configWithoutDefaults: Con
   const sectionDefaults = configDefaults[sectionKey];
   const all = allKey ? config[allKey] : null;
   let rawIndex: number | undefined;
+  const inheritingCounts: Record<string, number> = Object.create(null); // null proto: keys come from user configs
+  const inheritedFailures = new Map<string, { detail: LocatedValidationMessage; entries: number[] }>();
   for (let i = 0; i < sections.length; i++) {
     rawIndex = rawIndices[i];
-    validateSection(sectionKey, allKey, safeIndex(sections, i), rawIndex === undefined ? undefined : rawSections[rawIndex], safeIndex(sectionDefaults, i),
+    const inherited = validateSection(sectionKey, allKey, safeIndex(sections, i), rawIndex === undefined ? undefined : rawSections[rawIndex], safeIndex(sectionDefaults, i),
       all, sectionValidators, config, uniqueKeys, allExcludedKeys, errors, warnings, errorDetails, warningDetails, false, rawIndex ?? i, i === 0);
+    if (inherited !== null) {
+      for (const key of inherited.keys) {
+        inheritingCounts[key] = (inheritingCounts[key] ?? 0) + 1;
+      }
+      for (let j = 0; j < inherited.messages.length; j++) {
+        const failure = inheritedFailures.get(inherited.messages[j]!) ?? { detail: inherited.details[j]!, entries: [] };
+        failure.entries.push(rawIndex ?? i);
+        inheritedFailures.set(inherited.messages[j]!, failure);
+      }
+    }
+  }
+  // an all-config value that only some of the entries inheriting it fail under names those entries
+  for (const [message, { detail, entries }] of inheritedFailures) {
+    if (entries.length < (inheritingCounts[String(detail.path[1])] ?? 0)) {
+      const inheritedBy = ' (inherited by ' + entries.map(entry => sectionKey + '[' + entry + ']').join(', ') + ')';
+      const reported = errorDetails.find(existing => existing.message === detail.message && sameMessagePath(existing.path, detail.path));
+      errors[errors.indexOf(message)] = message + inheritedBy;
+      if (reported !== undefined) {
+        reported.message += inheritedBy;
+      }
+    }
   }
   if (sections.length === 0 && all) {
     // the bare all-config lacks the entry defaults the conditional rules read (stack, renderer…), so it is
@@ -452,7 +475,7 @@ function pushAll(target: string[], source: string[]): void {
   }
 }
 
-function validateSection(sectionKey: string, allKey: string | undefined, section: unknown, sectionWithoutDefaults: unknown, sectionDefaults: unknown, all: unknown, sectionValidators: (section: ConfigRecord, config?: ConfigRecord) => ValidatorMap, config: ConfigRecord, uniqueKeys: string[] | undefined, allExcludedKeys: string[] | undefined, errors: string[], warnings: string[], errorDetails: LocatedValidationMessage[], warningDetails: LocatedValidationMessage[], onlyAll: boolean, i: number | undefined = undefined, first: boolean = i === undefined || i === 0): void {
+function validateSection(sectionKey: string, allKey: string | undefined, section: unknown, sectionWithoutDefaults: unknown, sectionDefaults: unknown, all: unknown, sectionValidators: (section: ConfigRecord, config?: ConfigRecord) => ValidatorMap, config: ConfigRecord, uniqueKeys: string[] | undefined, allExcludedKeys: string[] | undefined, errors: string[], warnings: string[], errorDetails: LocatedValidationMessage[], warningDetails: LocatedValidationMessage[], onlyAll: boolean, i: number | undefined = undefined, first: boolean = i === undefined || i === 0): InheritedErrors | null {
   const sectionAll = configWithAll(section, all);
   const messages = getMessages(sectionKey, allKey, uniqueKeys, sectionWithoutDefaults, sectionDefaults, all,
     sectionValidators(isConfigRecord(sectionAll) ? sectionAll : {}, config), onlyAll, i, first, allExcludedKeys);
@@ -463,6 +486,7 @@ function validateSection(sectionKey: string, allKey: string | undefined, section
   errorDetails.push(...messages.errorDetails.filter(detail =>
     !errorDetails.some(existing => existing.message === detail.message && sameMessagePath(existing.path, detail.path))));
   warningDetails.push(...messages.warningDetails);
+  return messages.inherited;
 }
 
 function sameMessagePath(a: LocatedValidationMessage['path'], b: LocatedValidationMessage['path']): boolean {
