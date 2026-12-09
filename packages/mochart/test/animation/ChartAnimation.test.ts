@@ -383,6 +383,75 @@ describe('animation.valueDomainChange modes', () => {
   });
 });
 
+// a domain that changes during the value phase takes the same time as the values on its axis, so no value dips or overshoots
+describe('a value axis domain that changes during the value phase', () => {
+  type Cad = ReturnType<typeof getChartAnimationData>;
+  const configFor = (animation: Record<string, string>, series: Record<string, unknown>[], valueAxes: Record<string, unknown>[] = [{ id: 'v' }]) => makeConfig({
+    categoryAxis: { property: 'c', type: 'number', scale: 'ordinal' },
+    animation,
+    series,
+    valueAxes
+  });
+  const rowsFor = (...seriesValues: number[][]) => seriesValues[0].map((_, index) =>
+    Object.fromEntries([['c', index], ...seriesValues.map((values, s) => [`s${s}`, values[index]])]) as Record<string, number>);
+  const cadFor = (cfg: EnhancedMochartConfig, from: Record<string, number>[], to: Record<string, number>[]) =>
+    getChartAnimationData(cfg, getChartData(cfg, new ArrayOfObjectsDataProvider(from), {}), getChartData(cfg, new ArrayOfObjectsDataProvider(to), {}));
+
+  // per series, the fraction of its axis that each plain value reaches at one point of the value phase
+  function fractionsAt(cfg: EnhancedMochartConfig, cad: Cad, percentage: number): number[][] {
+    const frame = getChartDataForValueDelta(cfg, cad, percentage);
+    return cfg.series.map(seriesConfig => {
+      const [lo, hi] = frame.seriesData.raw.renderAxisDomains[seriesConfig.valueAxisConfig!.id] as [number, number];
+      return frame.seriesData.raw.values[seriesConfig.id].plain!.map(value => (value! - lo) / (hi - lo));
+    });
+  }
+
+  function expectEveryValueBetweenItsStartAndEnd(cfg: EnhancedMochartConfig, cad: Cad): void {
+    expect(cad.valueChangeData.deltas.domain.raw.deltaPercentage).toBeGreaterThan(0);
+    const start = fractionsAt(cfg, cad, 0);
+    const end = fractionsAt(cfg, cad, 1);
+    for (let step = 1; step < 20; step++) {
+      fractionsAt(cfg, cad, step / 20).forEach((fractions, s) => fractions.forEach((fraction, i) => {
+        expect(fraction).toBeGreaterThanOrEqual(Math.min(start[s][i], end[s][i]) - 1e-9);
+        expect(fraction).toBeLessThanOrEqual(Math.max(start[s][i], end[s][i]) + 1e-9);
+      }));
+    }
+  }
+
+  it("keeps every bar between its start and end height under 'combined' while the domain grows", () => {
+    const cfg = configFor({ valueDomainChange: 'combined' }, [{ property: 's0', renderer: 'bar' }]);
+    expectEveryValueBetweenItsStartAndEnd(cfg, cadFor(cfg, rowsFor([14, 11, 17, 13]), rowsFor([26, 19, 68, 41])));
+  });
+
+  it("keeps every value between its start and end height under 'auto' while the domain moves up and grows", () => {
+    const cfg = configFor({}, [{ property: 's0', renderer: 'line' }]);
+    expectEveryValueBetweenItsStartAndEnd(cfg, cadFor(cfg, rowsFor([1, 5, 10]), rowsFor([100, 150, 200])));
+  });
+
+  it('keeps the values of a series that changes little between their start and end heights', () => {
+    const cfg = configFor({}, [{ property: 's0', renderer: 'line' }, { property: 's1', renderer: 'line' }]);
+    expectEveryValueBetweenItsStartAndEnd(cfg, cadFor(cfg, rowsFor([1, 5, 10], [4, 5, 6]), rowsFor([100, 150, 200], [104, 120, 106])));
+  });
+
+  it('holds every value in place when the change only moves the domain', () => {
+    const cfg = configFor({}, [{ property: 's0', renderer: 'line' }]);
+    const cad = cadFor(cfg, rowsFor([1, 5, 10]), rowsFor([101, 105, 110]));
+    expect(cad.valueChangeData.deltas.domain.raw.deltaPercentage).toBeGreaterThan(0);
+    const [start] = fractionsAt(cfg, cad, 0);
+    for (let step = 1; step <= 20; step++) {
+      fractionsAt(cfg, cad, step / 20)[0].forEach((fraction, i) => expect(fraction).toBeCloseTo(start[i], 10));
+    }
+  });
+
+  it('lets a series on another axis, whose domain does not change, finish early', () => {
+    const cfg = configFor({}, [{ property: 's0', renderer: 'line', axis: 'v' }, { property: 's1', renderer: 'line', axis: 'w' }], [{ id: 'v' }, { id: 'w' }]);
+    const cad = cadFor(cfg, rowsFor([1, 5, 10], [4, 5, 6]), rowsFor([100, 150, 200], [4, 5.5, 6]));
+    const half = getChartDataForValueDelta(cfg, cad, 0.5).seriesData.raw.values;
+    expect(half[cfg.series[1].id].plain).toEqual([4, 5.5, 6]);
+    expect(half[cfg.series[0].id].plain![2]).toBeCloseTo(105, 10);
+  });
+});
+
 // categoryDomainChange defaults to 'staged' (a window slide zooms out over the union unless the
 // config opts into 'auto'/'combined'), and the two axis kinds mix modes independently
 describe('animation.categoryDomainChange', () => {

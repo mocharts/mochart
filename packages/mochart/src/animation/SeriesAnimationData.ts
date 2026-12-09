@@ -32,7 +32,7 @@ import type {
   SeriesDomainObjects, SeriesValueObject, SeriesValueObjects
 } from '../types/data.js';
 import type {
-  CategoryDeltaData, NumericValuesDelta, OuterChangeCounts,
+  CategoryDeltaData, DomainDeltaMap, NumericValuesDelta, OuterChangeCounts,
   SeriesValueDelta, SeriesValueDeltaMap, ValueChangeData
 } from '../types/animation.js';
 import type { ExtraCopyKey, ExtraKey, PositionOrComputedKey, ValueKey } from '../data/constants.js';
@@ -679,6 +679,8 @@ function createValueDeltaData(mochartConfig: EnhancedMochartConfig, startChartDa
   const categoryDomainDeltaData = getCombinedCategoryDomainDelta(startChartData.categoryData.renderAxisDomain,
     endChartData.categoryData.renderAxisDomain, categoryDomainExtent, categoryLog);
 
+  adjustDeltaPercentagesForCombinedDomainAxes(mochartConfig.series, [valueDeltaData, filteredValueDeltaData], [rawDomainDeltaData, filteredDomainDeltaData]);
+
   const deltaPercentage = Math.max(valueDeltaData.deltaPercentage, filteredValueDeltaData.deltaPercentage, categoryOrderDeltaData.deltaPercentage,
     rawDomainDeltaData.deltaPercentage, filteredDomainDeltaData.deltaPercentage, categoryDomainDeltaData.deltaPercentage);
   setValueDeltaFactors(valueDeltaData, deltaPercentage);
@@ -855,6 +857,53 @@ function adjustDeltaPercentagesForStackedCategories(seriesStackConfigs: Enhanced
           }
           // the map must not report done while its stack entries still tween
           deltaMap.deltaPercentage = Math.max(deltaMap.deltaPercentage, currentDeltaObject.deltaPercentage);
+        }
+      }
+    }
+  }
+}
+
+// A domain that changes in the value phase shares one duration with the values on its axis. Otherwise a value dips or leaves the plot area and comes back.
+function adjustDeltaPercentagesForCombinedDomainAxes(seriesConfigs: EnhancedSeriesConfig[], deltaMaps: SeriesValueDeltaMap[], domainDeltaMaps: DomainDeltaMap[]): void {
+  const axisIds = new Set<string>();
+  for (const { deltas } of domainDeltaMaps) {
+    for (const axisId of Object.keys(deltas ?? {})) {
+      if (deltas![axisId].deltaPercentage !== 0) {
+        axisIds.add(axisId);
+      }
+    }
+  }
+  for (const axisId of axisIds) {
+    const axisSeriesConfigs = seriesConfigs.filter(({ valueAxisConfig }) => valueAxisConfig?.id === axisId);
+    let maxDeltaPercentage = 0;
+    for (const { deltas } of domainDeltaMaps) {
+      maxDeltaPercentage = Math.max(maxDeltaPercentage, deltas?.[axisId]?.deltaPercentage ?? 0);
+    }
+    for (const deltaMap of deltaMaps) {
+      const deltaObjects = deltaMap.deltas as Record<string, ValueDeltaObject>;
+      for (const { id } of axisSeriesConfigs) {
+        for (const key of positionOrComputedKeys) {
+          maxDeltaPercentage = Math.max(maxDeltaPercentage, deltaObjects[id][key].deltaPercentage);
+        }
+      }
+    }
+    for (const domainDeltaMap of domainDeltaMaps) {
+      const domainDelta = domainDeltaMap.deltas?.[axisId];
+      if (domainDelta !== undefined && domainDelta.deltaPercentage !== 0) {
+        domainDelta.deltaPercentage = maxDeltaPercentage;
+        domainDeltaMap.deltaPercentage = Math.max(domainDeltaMap.deltaPercentage, maxDeltaPercentage);
+      }
+    }
+    for (const deltaMap of deltaMaps) {
+      const deltaObjects = deltaMap.deltas as Record<string, ValueDeltaObject>;
+      for (const { id } of axisSeriesConfigs) {
+        const deltaObject = deltaObjects[id];
+        for (const key of positionOrComputedKeys) {
+          if (deltaObject[key].deltaPercentage !== 0) {
+            deltaObject[key].deltaPercentage = maxDeltaPercentage;
+            deltaObject.deltaPercentage = Math.max(deltaObject.deltaPercentage, maxDeltaPercentage);
+            deltaMap.deltaPercentage = Math.max(deltaMap.deltaPercentage, maxDeltaPercentage);
+          }
         }
       }
     }

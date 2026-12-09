@@ -172,7 +172,7 @@ export function withSeriesDomainsForAxes(baseDomains: SeriesDomainObjects, overr
   return domains;
 }
 
-// a translation (both ends moving the same way) paces on the center shift, growth/shrink on the larger end movement, so the moving edge never trails the values inside it
+// a translation (both ends moving the same way) paces on the center shift, growth/shrink on the larger end movement
 function getDomainDeltaMagnitude(minDelta: number, maxDelta: number): number {
   if (minDelta * maxDelta > 0) {
     return Math.abs(minDelta + maxDelta) / 2;
