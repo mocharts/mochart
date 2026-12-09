@@ -36,7 +36,8 @@ export const data = [
 ];
 
 // The maximum jumps from 17 to 68: under 'staged' the axis grows first, under
-// 'combined' the W3 bar rides the top of the plot while the ticks restate its value.
+// 'combined' the W3 bar stays just under the top of the plot area while the
+// tick labels restate its value.
 export const altData = [
   { week: 'W1', orders: 26 },
   { week: 'W2', orders: 19 },

@@ -68,8 +68,8 @@ category changes staged.
 The same update under both modes: the maximum jumps well past the old domain.
 Staged, the axis expands first (every bar shrinks in place), then the values
 move. Combined, the domain grows with the values in one motion: the bar that
-defines the new maximum rides the top of the plot while the tick labels restate
-what it's worth:
+defines the new maximum stays just under the top of the plot area while the tick
+labels restate what it's worth:
 
 <LiveChart :config="valueDomain.config" :data="valueDomain.data" :alt-data="valueDomain.altData" />
 
