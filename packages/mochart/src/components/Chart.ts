@@ -420,6 +420,8 @@ export default class Chart extends Renderer<ChartProps, ChartState> {
   isMouseWithinChart = false;
   /** whether the tooltip was open at the last pointerdown: a tap's enter and move open a following tooltip before its click lands */
   tooltipVisibleAtPointerDown: boolean | null = null;
+  /** the chart element holding focus at the last pointerdown: the browser takes focus off it before the click lands */
+  focusedNodeAtPointerDown: Element | null = null;
   /** a following tooltip closed by a click stays closed through moves until the next click or a leave */
   tooltipDismissed = false;
   chartEventHandler: Record<string, (event: ChartPointerEvent) => void>;
@@ -451,6 +453,7 @@ export default class Chart extends Renderer<ChartProps, ChartState> {
       },
       onPointerDown: () => {
         this.tooltipVisibleAtPointerDown = this.state.tooltipVisible;
+        this.focusedNodeAtPointerDown = this.getFocusedChartNode();
       },
       onClick: (event: ChartPointerEvent) => {
         this.processChartEvent(event, this.onChartClick);
@@ -933,6 +936,7 @@ export default class Chart extends Renderer<ChartProps, ChartState> {
   closeTooltip = () => {
     // the same close as Escape on the plot: the focus returns to the pinned category, if any
     this.setTooltipOpenAtCategory(false, this.state.tooltipCategoryIndex);
+    this.restorePointerDownFocus();
   }
 
   updateTooltipCategoryIndex = (tooltipCategoryIndex: number): void => {
@@ -1079,6 +1083,7 @@ export default class Chart extends Renderer<ChartProps, ChartState> {
       this.tooltipDismissed = !open;
     }
     this.tooltipVisibleAtPointerDown = null;
+    this.restorePointerDownFocus();
   }
 
   // no in-bounds gate: markers/labels can overflow the plot rect
@@ -1305,6 +1310,16 @@ export default class Chart extends Renderer<ChartProps, ChartState> {
       return;
     }
     focusRestored((this.chartRectRef as SVGElement | null) ?? this.messageRef);
+  }
+
+  /** A click that tears down the element focused at its pointerdown finds focus already on <body>, which the render's restore reads as nothing to restore. */
+  private restorePointerDownFocus(): void {
+    const focusedNode = this.focusedNodeAtPointerDown;
+    this.focusedNodeAtPointerDown = null;
+    // focus that the page moved elsewhere during the click stays there
+    if (document.activeElement === null || document.activeElement === document.body) {
+      this.restoreTornDownFocus(focusedNode);
+    }
   }
 
   create() {

@@ -684,6 +684,44 @@ describe('closing the tooltip returns focus to the plot tab stop', () => {
     expect(container.querySelector(getCssSelector('tooltip'))).toBeNull();
     expect(document.activeElement).toBe(container.querySelector(getCssSelector('seriesBackground') + ' rect[tabindex]'));
   });
+
+  // a browser takes focus off the tooltip at the press, before the click closes it
+  it.each([
+    ['inside', (container: Element) => container.querySelector(getDescendantCssSelector('tooltip', 'tooltipCategoryLine'))!],
+    ['on the plot', chartRoot]
+  ])('returns focus to the plot tab stop when a press %s has already dropped it', (_name, getTarget) => {
+    const container = mountChart(makeConfig({ showControls: true }));
+    openTooltip(container);
+
+    const row = tooltipRows(container)[0];
+    row.focus();
+    const target = getTarget(container);
+    target.dispatchEvent(new MouseEvent('pointerdown', { clientX: 100, clientY: 100, bubbles: true }));
+    row.blur();
+    expect(document.activeElement).toBe(document.body);
+    mouse(target, 'click', 100, 100);
+
+    expect(container.querySelector(getCssSelector('tooltip'))).toBeNull();
+    expect(document.activeElement).toBe(container.querySelector(getCssSelector('seriesBackground') + ' rect[tabindex]'));
+  });
+
+  it('leaves focus where the page put it during a click that closes the tooltip', () => {
+    const outside = document.createElement('button');
+    document.body.appendChild(outside);
+    const container = mountChart(makeConfig({ showControls: true }), { onChartClick: () => { outside.focus(); } });
+    openTooltip(container);
+
+    const row = tooltipRows(container)[0];
+    row.focus();
+    const root = chartRoot(container);
+    root.dispatchEvent(new MouseEvent('pointerdown', { clientX: 100, clientY: 100, bubbles: true }));
+    row.blur();
+    mouse(root, 'click', 100, 100);
+
+    expect(container.querySelector(getCssSelector('tooltip'))).toBeNull();
+    expect(document.activeElement).toBe(outside);
+    outside.remove();
+  });
 });
 
 // Regression: Escape inside the tooltip and closeOnClick reset only the tooltip state, so with the
