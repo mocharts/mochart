@@ -1235,6 +1235,11 @@ function getStepTickFormat(axisScale: AxisScale, step: number, specifierString: 
   return tick => numberFormat(tick as number);
 }
 
+function isUntypedWithOpenPrecision(specifierString: string): boolean {
+  const specifier = formatSpecifier(specifierString);
+  return specifier.type === '' && specifier.precision === undefined;
+}
+
 /** perValue formats each tick on its own, as a log axis does unless its ticks fell back to linear ones. */
 function getLinearScaleTickLabelFormatter(axisConfig: CategoryAxisConfig | EnhancedValueAxisConfig, tickLabel: TickLabelSettings, axisScale: AxisScale, tickCount: number, tickStep: number | null = null, perValue = axisConfig.scale === SCALE_LOG): TickLabelFormatter {
   let tickLabelFormatter: TickLabelFormatter = tick => tick;
@@ -1248,6 +1253,11 @@ function getLinearScaleTickLabelFormatter(axisConfig: CategoryAxisConfig | Enhan
       const specifier = tickLabel.format === AUTO ? autoTickLabelFormatNumber : tickLabel.format;
       if (tickStep !== null && tickStep > 0) {
         tickLabelFormatter = getStepTickFormat(axisScale, tickStep, specifier);
+      }
+      else if (isUntypedWithOpenPrecision(specifier)) {
+        // as written: d3's tickFormat keeps only the digits that tell the ticks apart, and 2000 would read 2e+3
+        const numberFormat = format(specifier);
+        tickLabelFormatter = tick => numberFormat(tick as number);
       }
       else {
         // the scale's own ticks: d3 derives the precision from the step it picks for this count over the domain

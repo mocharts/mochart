@@ -178,3 +178,14 @@ describe('value axis tick step label precision', () => {
     percent.chart.destroy();
   });
 });
+
+describe('value axis tick labels of a format with no type', () => {
+  it('formats the ticks as written, so a thousands separator never turns into exponent form', () => {
+    const separator = renderChart({ min: 0, max: 10000, tickLabel: { format: ',' } });
+    expect(getAxisLabels(separator.container)).toEqual(['0', '2,000', '4,000', '6,000', '8,000', '10,000']);
+    separator.chart.destroy();
+    const currency = renderChart({ min: 0, max: 100, tickLabel: { format: '$,' } });
+    expect(getAxisLabels(currency.container)).toEqual(['$0', '$20', '$40', '$60', '$80', '$100']);
+    currency.chart.destroy();
+  });
+});
