@@ -45,6 +45,12 @@ function getAxisLabels(container: HTMLElement): string[] {
     .filter((label) => label !== '');
 }
 
+function getHiddenAxisLabels(container: HTMLElement): string[] {
+  return Array.from(container.querySelectorAll('text'))
+    .filter((text) => (text as SVGTextElement & { style: CSSStyleDeclaration }).style.visibility === 'hidden')
+    .map((text) => text.textContent ?? '');
+}
+
 describe('value axis explicit ticks', () => {
   it('renders exactly the configured ticks with their labels', () => {
     const { container, chart } = renderChart({
@@ -187,5 +193,19 @@ describe('value axis tick labels of a format with no type', () => {
     const currency = renderChart({ min: 0, max: 100, tickLabel: { format: '$,' } });
     expect(getAxisLabels(currency.container)).toEqual(['$0', '$20', '$40', '$60', '$80', '$100']);
     currency.chart.destroy();
+  });
+});
+
+describe('value axis hidden tick labels of a format with no type', () => {
+  it('rounds the hidden labels at the ends of a linear axis to the tick step', () => {
+    const { container, chart } = renderChart({ min: 1.5, max: 12345.678, tickLabel: { format: ',' } });
+    expect(getHiddenAxisLabels(container)).toEqual(['2', '12,346']);
+    chart.destroy();
+  });
+
+  it('rounds the hidden labels at the ends of a log axis to 3 significant digits', () => {
+    const { container, chart } = renderChart({ scale: 'log', min: 1.2345, max: 23456.78, tickLabel: { format: '$,' } });
+    expect(getHiddenAxisLabels(container)).toEqual(['$1.23', '$23,500']);
+    chart.destroy();
   });
 });

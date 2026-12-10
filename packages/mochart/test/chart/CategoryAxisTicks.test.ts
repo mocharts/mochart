@@ -17,13 +17,13 @@ beforeAll(async () => {
 
 const weekdays = ['2026-06-01', '2026-06-02', '2026-06-03', '2026-06-04', '2026-06-05', '2026-06-08', '2026-06-09', '2026-06-10'];
 
-function renderChart(categoryAxisConfig: Record<string, unknown>, data: Record<string, unknown>[]) {
+function renderChart(categoryAxisConfig: Record<string, unknown>, data: Record<string, unknown>[], renderer: 'bar' | 'line' = 'bar') {
   const { createChart, enhanceConfig, ArrayOfObjectsDataProvider } = mochart;
   const mochartConfig = enhanceConfig({
     version: '1.0.0',
     categoryAxis: { property: 'label', ...categoryAxisConfig },
     valueAxes: [{ id: 'va', min: 0, max: 3, visible: false }],
-    series: [{ axis: 'va', property: 'value', renderer: 'bar' }]
+    series: [{ axis: 'va', property: 'value', renderer }]
   });
   expect(mochartConfig.validation.valid).toBe(true);
   const container = mountContainer();
@@ -42,6 +42,12 @@ function getAxisLabels(container: HTMLElement): string[] {
     .filter((text) => (text as SVGTextElement & { style: CSSStyleDeclaration }).style.visibility !== 'hidden')
     .map((text) => text.textContent ?? '')
     .filter((label) => label !== '');
+}
+
+function getHiddenAxisLabels(container: HTMLElement): string[] {
+  return Array.from(container.querySelectorAll('text'))
+    .filter((text) => (text as SVGTextElement & { style: CSSStyleDeclaration }).style.visibility === 'hidden')
+    .map((text) => text.textContent ?? '');
 }
 
 describe('category axis explicit ticks', () => {
@@ -112,5 +118,28 @@ describe('category axis explicit ticks', () => {
     });
     expect(mochartConfig.validation.valid).toBe(false);
     expect(mochartConfig.validation.errors.join('\n')).toMatch(/ticks/);
+  });
+});
+
+describe('category axis hidden tick labels of a format with no type', () => {
+  it('rounds the hidden label at the middle of a log axis to 3 significant digits', () => {
+    const { container, chart } = renderChart(
+      { type: 'number', scale: 'log', tickLabel: { format: ',' } },
+      [2000, 6000, 10000].map((label) => ({ label, value: 1 })),
+      'line'
+    );
+    expect(getAxisLabels(container)).toEqual(['2,000', '5,000', '10,000']);
+    expect(getHiddenAxisLabels(container)).toEqual(['4,470']);
+    chart.destroy();
+  });
+
+  it('rounds the hidden labels at the ends and the middle of a linear axis to the tick step', () => {
+    const { container, chart } = renderChart(
+      { type: 'number', scale: 'linear', tickLabel: { format: ',' } },
+      [1.5, 5000, 12345.678].map((label) => ({ label, value: 1 })),
+      'line'
+    );
+    expect(getHiddenAxisLabels(container)).toEqual(expect.arrayContaining(['2', '6,174', '12,346']));
+    chart.destroy();
   });
 });

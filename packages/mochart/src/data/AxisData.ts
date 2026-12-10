@@ -755,6 +755,7 @@ function buildCategoryAxisTickData(axisConfig: CategoryAxisConfig, axisLayoutInf
     }
     else {
       const { preTicks, postTicks } = getLinearAxisExtraTicks(axisDomain, axisScale, scaleTicks);
+      const sizeTickLabelFormatter = getSizeTickLabelFormatter(axisConfig, axisConfig.tickLabel, axisScale, scaleTicks.length, stepTicks.step, tickLabelFormatter);
       // a step's ticks can far outnumber the fitting ticks, so they thin to every k-th while their labels are drawn; generated ticks at most halve
       const tickInterval = stepTicks.majors !== null ? (fits.major.visible ? Math.max(1, Math.ceil(scaleTicks.length / tickCount)) : 1) : (scaleTicks.length > tickCount ? 2 : 1);
 
@@ -775,16 +776,16 @@ function buildCategoryAxisTickData(axisConfig: CategoryAxisConfig, axisLayoutInf
           const middleValue = axisConfig.scale === SCALE_LOG ? Math.sqrt(+axisDomain[0]! * +axisDomain[1]!) : +axisDomain[0]! + (+axisDomain[1]! - +axisDomain[0]!) / 2;
           const singleValue = tickLabelAnchor === ANCHOR_START ? axisDomain[0]! : (tickLabelAnchor === ANCHOR_END ? axisDomain[1]! : middleValue);
           const singleTickValue = axisConfig.type === TYPE_DATE ? new Date(singleValue) : singleValue;
-          singleTick = createLinearTickObject(singleTickValue, axisScale, tickLabelFormatter, () => true);
+          singleTick = createLinearTickObject(singleTickValue, axisScale, sizeTickLabelFormatter, () => true);
           ticks.push(singleTick);
         }
       }
 
       if (preTicks.length > 0) {
-        ticks = preTicks.map(preTick => createLinearTickObject(preTick, axisScale, tickLabelFormatter, () => true)).concat(ticks);
+        ticks = preTicks.map(preTick => createLinearTickObject(preTick, axisScale, sizeTickLabelFormatter, () => true)).concat(ticks);
       }
       if (postTicks.length > 0) {
-        ticks = ticks.concat(postTicks.map(postTick => createLinearTickObject(postTick, axisScale, tickLabelFormatter, () => true)));
+        ticks = ticks.concat(postTicks.map(postTick => createLinearTickObject(postTick, axisScale, sizeTickLabelFormatter, () => true)));
       }
     }
   }
@@ -1006,8 +1007,9 @@ function getValueAxisTickDataObject(axisConfig: EnhancedValueAxisConfig, axisLay
     const minorTickLabelFormatter = getLinearScaleTickLabelFormatter(axisConfig, minorTickLabel, axisScale, Math.max(scaleTicks.length, stepTicks.minors.length), stepTicks.minorStep ?? stepTicks.step);
     // the hidden size ticks span the raw domain, so they keep its precision for stable label bounds
     // (always the render domain: a collapsed domain gives tickFormat a zero step and garbage precision)
-    const sizeTickLabelFormatter = adjustTickLabelsForFiltering ? tickLabelFormatter
-      : getLinearScaleTickLabelFormatter(axisConfig, axisConfig.tickLabel, getValueAxisScaleForDomain(axisConfig, axisLayoutInfo, rawRenderValueAxisDomain, vertical), scaleTicks.length);
+    const sizeScale = adjustTickLabelsForFiltering ? axisScale : getValueAxisScaleForDomain(axisConfig, axisLayoutInfo, rawRenderValueAxisDomain, vertical);
+    const sizeTickLabelFormatter = getSizeTickLabelFormatter(axisConfig, axisConfig.tickLabel, sizeScale, scaleTicks.length, stepTicks.step,
+      adjustTickLabelsForFiltering ? tickLabelFormatter : getLinearScaleTickLabelFormatter(axisConfig, axisConfig.tickLabel, sizeScale, scaleTicks.length));
     const { preTicks, postTicks } = getLinearAxisExtraTicks(tickBoundsValueAxisDomain, axisScale, scaleTicks);
     const tickInterval = stepTicks.majors !== null ? (fits.major.visible ? Math.max(1, Math.ceil(scaleTicks.length / Math.max(1, tickCount))) : 1) : (scaleTicks.length > tickCount ? 2 : 1);
     ticks = createLinearTicks(scaleTicks, stepTicks.minors, axisScale, tickLabelFormatter, minorTickLabelFormatter, i => i % tickInterval !== 0, () => false);
@@ -1238,6 +1240,32 @@ function getStepTickFormat(axisScale: AxisScale, step: number, specifierString: 
 function isUntypedWithOpenPrecision(specifierString: string): boolean {
   const specifier = formatSpecifier(specifierString);
   return specifier.type === '' && specifier.precision === undefined;
+}
+
+/** For the hidden ticks that size the axis, at values no tick step rounds: a format with no type and no precision rounds them as the drawn ticks are. */
+function getSizeTickLabelFormatter(axisConfig: CategoryAxisConfig | EnhancedValueAxisConfig, tickLabel: TickLabelSettings, axisScale: AxisScale, tickCount: number, tickStep: number | null, tickLabelFormatter: TickLabelFormatter): TickLabelFormatter {
+  if (axisConfig.type !== TYPE_NUMBER || tickLabel.format === NONE || tickLabel.format === AUTO || !isUntypedWithOpenPrecision(tickLabel.format)) {
+    return tickLabelFormatter;
+  }
+  let sizeTickLabelFormatter: TickLabelFormatter;
+  if (axisConfig.scale === SCALE_LOG) {
+    const numberFormat = format(tickLabel.format);
+    sizeTickLabelFormatter = tick => numberFormat(+(tick as number).toPrecision(autoLogTickLabelPrecision));
+  }
+  else {
+    const specifier = formatSpecifier(tickLabel.format);
+    specifier.type = 'f';
+    specifier.trim = true;
+    if (tickStep !== null && tickStep > 0) {
+      specifier.precision = getStepDecimals(tickStep);
+      const numberFormat = format(specifier.toString());
+      sizeTickLabelFormatter = tick => numberFormat(tick as number);
+    }
+    else {
+      sizeTickLabelFormatter = axisScale.tickFormat(Math.max(1, tickCount), specifier.toString());
+    }
+  }
+  return getTickLabelFormatterForPrefixAndSuffix(tickLabel, sizeTickLabelFormatter);
 }
 
 /** perValue formats each tick on its own, as a log axis does unless its ticks fell back to linear ones. */
