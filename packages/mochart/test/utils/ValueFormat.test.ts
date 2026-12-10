@@ -125,6 +125,31 @@ describe('getCategoryFormat', () => {
     }));
     expect([1, 1000, 20000, 4.5].map(fmt)).toEqual(['1', '1k', '20k', '4.5']);
   });
+
+  it('gives a tickLabel.format that leaves its precision open 3 significant digits, trimmed, on a linear and a log axis', () => {
+    for (const scale of ['linear', 'log']) {
+      const fmt = getCategoryFormat(categoryAxis({
+        type: 'number', scale, valueFormat: 'auto', tickLabel: { format: 's' }, valuePrefix: null, valueSuffix: null
+      }));
+      expect([1.5, 1234.5, 20000].map(fmt)).toEqual(['1.5', '1.23k', '20k']);
+    }
+  });
+
+  it('applies a tickLabel.format as given on an ordinal axis, as its tick labels read', () => {
+    const fmt = getCategoryFormat(categoryAxis({
+      type: 'number', scale: 'ordinal', valueFormat: 'auto', tickLabel: { format: 's' }, valuePrefix: null, valueSuffix: null
+    }));
+    expect(fmt(1234.5)).toBe('1.23450k');
+  });
+
+  it('applies its own valueFormat as given on every scale', () => {
+    for (const scale of ['linear', 'log', 'ordinal']) {
+      const fmt = getCategoryFormat(categoryAxis({
+        type: 'number', scale, valueFormat: 's', tickLabel: { format: 'auto' }, valuePrefix: null, valueSuffix: null
+      }));
+      expect(fmt(1234.5)).toBe('1.23450k');
+    }
+  });
 });
 
 describe('getSeriesFormat', () => {
@@ -332,6 +357,18 @@ describe('value formats on a log axis', () => {
     expect([0.00185284, 4.5, 123, 1000].map(formats['s']!)).toEqual(['1.85m', '4.5', '123', '1k']);
     const percent = valueAxis({ id: 'y', scale: 'log', tickLabel: { format: '%' } });
     expect(getSeriesFormats([series({ id: 's', valueFormat: 'auto', valueAxisConfig: percent })])['s']!(4.5)).toBe('450%');
+  });
+
+  it('leaves a format with no type as written, so a thousands separator never turns into exponent form', () => {
+    for (const scale of ['linear', 'log']) {
+      const axis = valueAxis({ id: 'y', scale, tickLabel: { format: ',' } });
+      const formats = getSeriesFormats([series({ id: 's', valueFormat: 'auto', valueAxisConfig: axis })]);
+      expect([1.5, 1000, 1234.5, 20000000].map(formats['s']!)).toEqual(['1.5', '1,000', '1,234.5', '20,000,000']);
+      const fmt = getCategoryFormat(categoryAxis({
+        type: 'number', scale, valueFormat: 'auto', tickLabel: { format: '$,' }, valuePrefix: null, valueSuffix: null
+      }));
+      expect(fmt(1234.5)).toBe('$1,234.5');
+    }
   });
 
   it('leaves a format with a precision, or one whose type takes none, as written', () => {

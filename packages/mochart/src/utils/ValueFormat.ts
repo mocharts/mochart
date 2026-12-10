@@ -2,7 +2,7 @@ import { format, formatSpecifier } from 'd3-format';
 import { timeFormat, utcFormat } from 'd3-time-format';
 
 import { arrayToMap, idAccessor, hasText } from './utils.js';
-import { NONE, AUTO, SCALE_LOG, TYPE_DATE, TYPE_NUMBER } from '../config/core/constants.js';
+import { NONE, AUTO, SCALE_ORDINAL, TYPE_DATE, TYPE_NUMBER } from '../config/core/constants.js';
 import type { CategoryAxisConfig } from '../types/config.js';
 import type { EnhancedSeriesConfig, EnhancedValueAxisConfig } from '../types/enhanced.js';
 import type { CategoryValue } from '../types/data.js';
@@ -14,13 +14,14 @@ const formatTypesWithoutPrecision = new Set(['b', 'c', 'd', 'o', 'x', 'X']);
 
 /**
  * A number format that formats each value on its own rather than through a scale's tickFormat, as tooltip and label
- * values are on any axis and tick labels on a log one: a specifier that leaves its precision open takes 3 significant
- * digits with the trailing zeros trimmed, as the automatic per-value formats do, since there is no tick step or domain
- * to take a precision from and d3's default is 6.
+ * values are on a linear or a log axis and tick labels on a log one: a specifier that leaves its precision open takes
+ * 3 significant digits with the trailing zeros trimmed, as the automatic per-value formats do, since there is no tick
+ * step or domain to take a precision from and d3's default is 6. A specifier with no type stays as written: d3 trims
+ * it already, and a precision of 3 would turn 1234.5 into 1.23e+3.
  */
 export function getPerValueNumberFormat(specifierString: string): (value: number) => string {
   const specifier = formatSpecifier(specifierString);
-  if (specifier.precision === undefined && !formatTypesWithoutPrecision.has(specifier.type)) {
+  if (specifier.precision === undefined && specifier.type !== '' && !formatTypesWithoutPrecision.has(specifier.type)) {
     specifier.precision = 3;
     specifier.trim = true;
   }
@@ -81,7 +82,8 @@ export function getCategoryFormat(categoryAxisConfig: CategoryAxisConfig): (cate
             categoryFormat = category => formatter(category as Date);
           }
           else if (categoryAxisConfig.type === TYPE_NUMBER) {
-            const formatter = categoryAxisConfig.scale === SCALE_LOG ? getPerValueNumberFormat(categoryAxisConfig.tickLabel.format) : format(categoryAxisConfig.tickLabel.format);
+            // as given on an ordinal axis, whose tick labels read the same
+            const formatter = categoryAxisConfig.scale === SCALE_ORDINAL ? format(categoryAxisConfig.tickLabel.format) : getPerValueNumberFormat(categoryAxisConfig.tickLabel.format);
             categoryFormat = category => formatter(category as number);
           }
         }
@@ -93,7 +95,7 @@ export function getCategoryFormat(categoryAxisConfig: CategoryAxisConfig): (cate
         categoryFormat = category => formatter(category as Date);
       }
       else if (categoryAxisConfig.type === TYPE_NUMBER) {
-        const formatter = categoryAxisConfig.scale === SCALE_LOG ? getPerValueNumberFormat(categoryAxisConfig.valueFormat) : format(categoryAxisConfig.valueFormat);
+        const formatter = format(categoryAxisConfig.valueFormat);
         categoryFormat = category => formatter(category as number);
       }
     }
