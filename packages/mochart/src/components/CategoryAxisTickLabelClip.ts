@@ -40,7 +40,7 @@ export default class CategoryAxisTickLabelClip extends Renderer<CategoryAxisTick
       const tickLabelAnchor = minor ? categoryAxisLayoutInfo.minorTickLabelAnchor : categoryAxisLayoutInfo.tickLabelAnchor;
       if (!tickLabelParallel) {
         maxTickLabelLength = Math.max(tickLabelTruncation.minLength,
-          tickLabelTruncation.maxFraction * (vertical ? plotLayoutInfo.width : plotLayoutInfo.height));
+          tickLabelTruncation.maxFraction * (vertical ? plotLayoutInfo.paddingBounds.width : plotLayoutInfo.paddingBounds.height));
       }
       const tickRotationTransform = tickLabelRotation === 0 ? null : 'rotate(' + tickLabelRotation + ')';
       const x = tickLabelAnchor !== ANCHOR_MIDDLE ? (tickLabelAnchor === ANCHOR_END ? -1 * maxTickLabelLength : 0) : -1 * maxTickLabelLength / 2;

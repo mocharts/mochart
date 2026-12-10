@@ -232,3 +232,42 @@ describe('tick-label truncation room changes', () => {
     });
   }
 });
+
+// Regression: maxFraction was a fraction of the plot with its margin and padding counted, so a margin
+// across the labels left them their full length and took the room from the plot area instead
+describe('tick-label truncation room inside the plot margin and padding', () => {
+  const SPACING = 60;
+  const rotated = (inverted: boolean, plot: Record<string, unknown> = {}) => ({
+    ...config({
+      ticks: rows(0).map(row => ({ value: row.month })),
+      tickLabel: { rotation: inverted ? 0 : -45, truncation: { enabled: true, maxFraction: 0.5 } }
+    }),
+    plot: { inverted, ...plot }
+  }) as MochartInputConfig;
+  const mount = (mochartConfig: MochartInputConfig, width: number, height: number) => {
+    const container = mountContainer();
+    const handle = trackHandle(createDefaultChart(container, { config: mochartConfig, data: rows(0), width, height } as DefaultChartProps));
+    return { container, handle };
+  };
+
+  for (const inverted of [false, true]) {
+    for (const key of ['margin', 'padding']) {
+      it(`takes maxFraction of the plot inside its ${key}${inverted ? ' under plot.inverted' : ''}`, () => {
+        const across = inverted ? { top: 0, right: SPACING, bottom: 0, left: SPACING } : { top: SPACING, right: 0, bottom: SPACING, left: 0 };
+        // the same room with no margin or padding: a chart smaller by both sides of it
+        const reference = mount(rotated(inverted), inverted ? 500 - 2 * SPACING : 500, inverted ? 400 : 400 - 2 * SPACING);
+        const expected = labelTextsOf(reference.container);
+        expect(expected.length).toBe(3);
+        expect(expected.every(text => text.length > 1 && text.length < 30)).toBe(true);
+
+        const fresh = mount(rotated(inverted, { [key]: across }), 500, 400);
+        expect(labelTextsOf(fresh.container)).toEqual(expected);
+
+        const updated = mount(rotated(inverted), 500, 400);
+        expect(labelTextsOf(updated.container)).not.toEqual(expected);
+        updated.handle.update({ config: rotated(inverted, { [key]: across }) } as Partial<DefaultChartProps>);
+        expect(labelTextsOf(updated.container)).toEqual(expected);
+      });
+    }
+  }
+});

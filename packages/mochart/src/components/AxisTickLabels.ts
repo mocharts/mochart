@@ -84,7 +84,7 @@ function labelsChanged<T>(oldLabels: T[], newLabels: T[]): boolean {
   return false;
 }
 
-/** The room a kind of label truncates to: its share of the axis when parallel, else a fraction of the plot. */
+/** The room a kind of label truncates to: its share of the axis when parallel, else a fraction of the plot inside its margin and padding. */
 function getTruncationLength(truncation: TickLabelTruncationConfig | undefined, parallel: boolean, tickSpacing: number | null, vertical: boolean, plotLayoutInfo: SpacingLayoutInfo): number {
   if (truncation === undefined || !truncation.enabled) {
     return Infinity;
@@ -92,7 +92,7 @@ function getTruncationLength(truncation: TickLabelTruncationConfig | undefined, 
   if (parallel) {
     return tickSpacing ?? 0;
   }
-  return Math.max(truncation.minLength, truncation.maxFraction * (vertical ? plotLayoutInfo.width : plotLayoutInfo.height));
+  return Math.max(truncation.minLength, truncation.maxFraction * (vertical ? plotLayoutInfo.paddingBounds.width : plotLayoutInfo.paddingBounds.height));
 }
 
 export default class AxisTickLabels extends Renderer<AxisTickLabelsProps, AxisTickLabelsState> {
