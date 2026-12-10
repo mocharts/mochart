@@ -89,7 +89,8 @@
   outline-offset: 1px;
 }
 
-.mochart-chart.mochart-accessible .mochart-series-background rect:focus-visible {
+.mochart-chart.mochart-accessible .mochart-series-background rect:focus-visible,
+.mochart-chart.mochart-accessible .mochart-series-background rect[data-mochart-focus-restored]:focus {
   outline-offset: -2px;
 }
 
