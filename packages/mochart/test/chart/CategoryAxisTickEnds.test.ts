@@ -103,4 +103,12 @@ describe('the single-label fallback with a tick step', () => {
     withStep.chart.destroy();
     withoutStep.chart.destroy();
   });
+
+  it('shows the label when the minor ticks draw no labels', () => {
+    // minorTickLabel.visible is false by default; the step's one tick label would spill past the axis end
+    const { container, chart } = renderChart({ tickStep: { every: 6 }, tickLabel: { truncation: { enabled: false } } }, labels, 250);
+    expect(getKindLabels(container, true)).toEqual([]);
+    expect(getKindLabels(container, false)).toEqual(['category-4']);
+    chart.destroy();
+  });
 });

@@ -792,7 +792,7 @@ function buildCategoryAxisTickData(axisConfig: CategoryAxisConfig, axisLayoutInf
   const minorTickLabelLength = fitMinorLabels(ticks, fits.major, fits.minor, axisConfig.minTickSpacing);
   if (singleTick !== null) {
     const single = singleTick;
-    single.hidden = ticks.some(tick => tick !== single && tick.hidden === false);
+    single.hidden = ticks.some(tick => tick !== single && tick.hidden === false && (tick.minor !== true || fits.minor.visible));
   }
   return { ticks, tickCountLabels, minorTickLabelLength };
 }
